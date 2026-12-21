@@ -1,0 +1,2104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Christmas Pass the Ball — Blocky Voxel Toy Edition</title>
+    <!-- Google Fonts: Fredoka (chunky headings/buttons) & Nunito (crisp UI text) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+
+    <style>
+        /* =========================================================
+           1. DESIGN TOKENS — ROBLOX / BLOCKY VOXEL 3D TOY THEME
+        ========================================================= */
+        :root {
+            --sky-top: #1d4ed8;
+            --sky-mid: #0284c7;
+            --sky-bottom: #38bdf8;
+            --snow-base: #f0f9ff;
+            --snow-edge: #bae6fd;
+            --gold: #facc15;
+            --gold-bright: #fef08a;
+            --gold-dark: #b45309;
+            --red: #ef4444;
+            --red-dark: #991b1b;
+            --green: #22c55e;
+            --green-dark: #15803d;
+            --slate: #0f172a;
+            --slate-card: rgba(15, 23, 42, 0.72);
+            --slate-opaque: rgba(15, 23, 42, 0.96);
+            --white: #ffffff;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            min-height: 100%;
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 48%, var(--sky-bottom) 100%);
+            color: var(--white);
+            overflow-x: hidden;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+
+        h1, h2, h3, .font-display {
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        /* Floating Blocky Clouds Layer */
+        .clouds-layer {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .voxel-cloud {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.85);
+            border: 4px solid #e0f2fe;
+            border-radius: 14px;
+            box-shadow: 0 8px 0 rgba(14, 165, 233, 0.25);
+            animation: cloudDrift 28s linear infinite;
+        }
+
+        .cloud-1 { width: 140px; height: 46px; top: 10%; left: -160px; animation-duration: 30s; }
+        .cloud-2 { width: 110px; height: 38px; top: 22%; left: -140px; animation-duration: 24s; animation-delay: -10s; }
+        .cloud-3 { width: 165px; height: 52px; top: 38%; left: -190px; animation-duration: 36s; animation-delay: -18s; }
+        .cloud-4 { width: 120px; height: 40px; top: 62%; left: -150px; animation-duration: 27s; animation-delay: -5s; }
+
+        /* Fixed Blocky Voxel Snowy Mountain & Pine Forest Background */
+        .voxel-landscape-bg {
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            width: 100%;
+            height: 62vh;
+            min-height: 360px;
+            max-height: 580px;
+            z-index: 0;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .voxel-landscape-bg svg {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        /* Static Bottom Snowy Ground Props (NO running animals) */
+        .snow-props-layer {
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 92px;
+            pointer-events: none;
+            z-index: 2;
+            overflow: hidden;
+        }
+
+        .ground-gift {
+            position: absolute;
+            bottom: 10px;
+            font-size: 2.2rem;
+            filter: drop-shadow(0 5px 0 rgba(15, 23, 42, 0.22));
+        }
+
+        .ground-snowman {
+            position: absolute;
+            left: 16%;
+            bottom: 10px;
+            font-size: 2.5rem;
+            filter: drop-shadow(0 5px 0 rgba(15, 23, 42, 0.22));
+            animation: gentleSway 3.5s ease-in-out infinite;
+        }
+
+        /* Snow & Confetti Canvases */
+        #snowCanvas, #confettiCanvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+        #snowCanvas { z-index: 1; }
+        #confettiCanvas { z-index: 300; }
+
+        /* =========================================================
+           2. APP SHELL & ALWAYS-VISIBLE HEADER BAR
+        ========================================================= */
+        .app-shell {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 16px 20px 44px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .topbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 12px 18px;
+            margin-bottom: 22px;
+            background: rgba(15, 23, 42, 0.88);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 4px solid #ffffff;
+            border-radius: 24px;
+            box-shadow: 0 8px 0 rgba(15, 23, 42, 0.35), 0 14px 30px rgba(0, 0, 0, 0.25);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-logo {
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
+            background: var(--red);
+            border: 3px solid var(--gold-bright);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.7rem;
+            box-shadow: 0 4px 0 var(--red-dark);
+            animation: gentleSway 3s ease-in-out infinite;
+        }
+
+        .brand h1 {
+            font-size: clamp(1.2rem, 2.5vw, 1.65rem);
+            color: var(--gold-bright);
+            line-height: 1.1;
+            text-shadow: 0 3px 0 rgba(15, 23, 42, 0.75);
+        }
+
+        .brand-sub {
+            font-size: 0.78rem;
+            color: #7dd3fc;
+            font-weight: 900;
+            letter-spacing: 0.6px;
+            text-transform: uppercase;
+        }
+
+        .topbar-actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .prize-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px;
+            border-radius: 14px;
+            background: var(--gold);
+            color: #3f1d06;
+            font-family: 'Fredoka', sans-serif;
+            font-weight: 700;
+            font-size: 0.95rem;
+            border: 3px solid #ffffff;
+            box-shadow: 0 4px 0 var(--gold-dark);
+            white-space: nowrap;
+        }
+
+        .prize-badge.empty {
+            background: #334155;
+            color: #e2e8f0;
+            border-color: rgba(255, 255, 255, 0.4);
+            box-shadow: 0 4px 0 #0f172a;
+        }
+
+        /* =========================================================
+           3. CHUNKY 3D TOY BUTTONS
+        ========================================================= */
+        .btn {
+            font-family: 'Fredoka', sans-serif;
+            font-weight: 700;
+            border: none;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            border-radius: 16px;
+            padding: 10px 18px;
+            font-size: 0.95rem;
+            transition: transform 0.1s ease, filter 0.1s ease, box-shadow 0.1s ease;
+            user-select: none;
+            white-space: nowrap;
+        }
+
+        .btn:hover { transform: translateY(-2px); filter: brightness(1.06); }
+        .btn:active { transform: translateY(3px); }
+
+        .btn-pill {
+            padding: 8px 14px;
+            font-size: 0.88rem;
+            background: #1e293b;
+            color: #ffffff;
+            border: 3px solid rgba(255, 255, 255, 0.4);
+            box-shadow: 0 4px 0 #0f172a;
+        }
+        .btn-pill:active { box-shadow: 0 1px 0 #0f172a; }
+
+        .btn-cta-gold {
+            background: linear-gradient(180deg, #fef08a 0%, #facc15 50%, #f59e0b 100%);
+            color: #3f1d06;
+            font-size: clamp(1.35rem, 3vw, 1.85rem);
+            padding: 16px 46px;
+            border: 4px solid #ffffff;
+            border-radius: 20px;
+            box-shadow: 0 9px 0 var(--gold-dark), 0 16px 32px rgba(15, 23, 42, 0.35);
+            animation: ctaBounceGlow 2s ease-in-out infinite alternate;
+        }
+        .btn-cta-gold:active { box-shadow: 0 3px 0 var(--gold-dark); }
+
+        .btn-open-card {
+            background: linear-gradient(180deg, #f87171 0%, #ef4444 55%, #dc2626 100%);
+            color: #ffffff;
+            font-size: clamp(1.3rem, 2.8vw, 1.75rem);
+            padding: 16px 44px;
+            border: 4px solid var(--gold-bright);
+            border-radius: 20px;
+            box-shadow: 0 9px 0 var(--red-dark), 0 16px 30px rgba(15, 23, 42, 0.35);
+        }
+        .btn-open-card:active { box-shadow: 0 3px 0 var(--red-dark); }
+
+        .btn-emerald {
+            background: linear-gradient(180deg, #4ade80 0%, #22c55e 55%, #16a34a 100%);
+            color: #052e16;
+            font-size: clamp(1.05rem, 2.3vw, 1.25rem);
+            padding: 14px 28px;
+            border: 3.5px solid #ffffff;
+            box-shadow: 0 7px 0 var(--green-dark), 0 12px 24px rgba(15, 23, 42, 0.35);
+        }
+        .btn-emerald:active { box-shadow: 0 2px 0 var(--green-dark); }
+
+        .btn-secondary {
+            background: #1e293b;
+            color: #ffffff;
+            font-size: clamp(1rem, 2.2vw, 1.15rem);
+            padding: 14px 24px;
+            border: 3px solid rgba(255, 255, 255, 0.55);
+            box-shadow: 0 6px 0 #0f172a;
+        }
+        .btn-secondary:active { box-shadow: 0 2px 0 #0f172a; }
+
+        .btn-draw-them {
+            background: linear-gradient(180deg, #451a03 0%, #270e02 100%);
+            color: var(--gold-bright);
+            font-size: clamp(1rem, 2.2vw, 1.2rem);
+            padding: 12px 24px;
+            border: 3px solid var(--gold-bright);
+            box-shadow: 0 5px 0 rgba(0, 0, 0, 0.45);
+            animation: softPulse 1.2s ease-in-out infinite alternate;
+        }
+
+        .btn-compact { padding: 8px 16px; font-size: 0.9rem; border-radius: 12px; }
+        .btn-danger-ghost { background: rgba(239, 68, 68, 0.22); color: #fecaca; border: 2px solid #f87171; box-shadow: none; }
+        .btn-edit-ghost { background: rgba(56, 189, 248, 0.22); color: #bae6fd; border: 2px solid #7dd3fc; box-shadow: none; }
+
+        /* =========================================================
+           4. MAIN STAGE & HOME SCREEN (VOXEL TREE + AVATAR)
+        ========================================================= */
+        main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+        }
+
+        .stage-card {
+            width: 100%;
+            max-width: 880px;
+            padding: 26px 24px 30px;
+            border-radius: 32px;
+            background: var(--slate-card);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 5px solid #ffffff;
+            box-shadow: 0 12px 0 rgba(15, 23, 42, 0.45), 0 24px 50px rgba(0, 0, 0, 0.35);
+            text-align: center;
+            position: relative;
+        }
+
+        .home-view {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 18px;
+        }
+
+        .voxel-scene {
+            position: relative;
+            width: 100%;
+            max-width: 680px;
+            height: 295px;
+            border-radius: 26px;
+            background: linear-gradient(180deg, #0ea5e9 0%, #38bdf8 60%, #7dd3fc 100%);
+            border: 4px solid #ffffff;
+            box-shadow: inset 0 -10px 0 rgba(2, 132, 199, 0.25), 0 8px 0 rgba(15, 23, 42, 0.35);
+            overflow: hidden;
+        }
+
+        .voxel-snow-ground {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 62px;
+            background: var(--snow-base);
+            border-top: 6px solid #e0f2fe;
+            box-shadow: inset 0 -12px 0 var(--snow-edge);
+        }
+
+        .home-tree-svg {
+            position: absolute;
+            left: 50%;
+            bottom: 34px;
+            transform: translateX(-50%);
+            width: 265px;
+            height: auto;
+            z-index: 2;
+            filter: drop-shadow(0 8px 0 rgba(15, 23, 42, 0.2));
+        }
+
+        .twinkle-1 { animation: twinkle 1.3s ease-in-out infinite alternate; }
+        .twinkle-2 { animation: twinkle 1.6s ease-in-out infinite alternate 0.4s; }
+        .twinkle-3 { animation: twinkle 1.1s ease-in-out infinite alternate 0.8s; }
+        .star-top { transform-origin: 140px 26px; animation: starGlow 2s ease-in-out infinite alternate; }
+
+        /* Blocky Santa Avatar (Pure CSS 3D Toy Character) */
+        .avatar-track {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 42px;
+            height: 112px;
+            z-index: 4;
+            pointer-events: none;
+        }
+
+        .voxel-avatar {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            width: 64px;
+            height: 106px;
+            transform-origin: bottom center;
+            will-change: transform, left;
+        }
+
+        .voxel-avatar.walking-patrol {
+            animation: avatarPatrol 9s ease-in-out infinite;
+        }
+
+        .voxel-avatar.side-mode {
+            position: relative;
+            left: auto;
+            bottom: auto;
+            margin: 0 auto;
+        }
+
+        .av-body-wrap {
+            width: 64px;
+            height: 106px;
+            position: relative;
+            transform-origin: bottom center;
+        }
+
+        .voxel-avatar.walking-patrol .av-body-wrap { animation: avBobWalk 0.36s ease-in-out infinite alternate; }
+        .voxel-avatar.hopping .av-body-wrap { animation: avHop 0.42s cubic-bezier(0.28, 0.84, 0.42, 1) infinite alternate; }
+        .voxel-avatar.surprised .av-body-wrap { animation: avSurprised 0.45s ease-in-out infinite alternate; }
+        .voxel-avatar.celebrate .av-body-wrap { animation: avCelebrate 0.36s cubic-bezier(0.28, 0.84, 0.42, 1) infinite alternate; }
+
+        /* Hat */
+        .av-hat {
+            position: absolute; top: 0; left: 12px; width: 40px; height: 16px;
+            background: #ef4444; border: 3px solid #7f1d1d; border-radius: 6px 6px 2px 2px; z-index: 5;
+        }
+        .av-hat-brim {
+            position: absolute; top: 12px; left: 9px; width: 46px; height: 9px;
+            background: #ffffff; border: 2.5px solid #cbd5e1; border-radius: 5px; z-index: 6;
+        }
+        .av-pom {
+            position: absolute; top: -5px; right: -6px; width: 13px; height: 13px;
+            background: #ffffff; border: 2.5px solid #cbd5e1; border-radius: 4px;
+        }
+        /* Head */
+        .av-head {
+            position: absolute; top: 19px; left: 13px; width: 38px; height: 30px;
+            background: #fde68a; border: 3px solid #92400e; border-radius: 8px;
+            box-shadow: inset -4px -3px 0 rgba(217, 119, 6, 0.25); z-index: 4;
+        }
+        .av-eye { position: absolute; top: 10px; width: 5px; height: 6px; background: #0f172a; border-radius: 2px; }
+        .av-eye.left { left: 8px; }
+        .av-eye.right { right: 8px; }
+        .av-cheek { position: absolute; top: 16px; width: 7px; height: 4px; background: #fb7185; border-radius: 2px; }
+        .av-cheek.left { left: 4px; }
+        .av-cheek.right { right: 4px; }
+        .av-smile {
+            position: absolute; bottom: 5px; left: 50%; transform: translateX(-50%);
+            width: 10px; height: 5px; border-bottom: 2.5px solid #0f172a; border-radius: 0 0 6px 6px;
+        }
+        .voxel-avatar.surprised .av-smile {
+            width: 8px; height: 8px; border: 2.5px solid #0f172a; border-radius: 50%; background: #7f1d1d; bottom: 3px;
+        }
+        /* Torso */
+        .av-torso {
+            position: absolute; top: 49px; left: 14px; width: 36px; height: 30px;
+            background: #ef4444; border: 3px solid #7f1d1d; border-radius: 6px;
+            box-shadow: inset -4px -3px 0 rgba(127, 29, 29, 0.28); z-index: 3;
+        }
+        .av-belt { position: absolute; bottom: 5px; left: 0; right: 0; height: 7px; background: #1e293b; }
+        .av-buckle {
+            position: absolute; top: -1px; left: 50%; transform: translateX(-50%);
+            width: 10px; height: 9px; background: #facc15; border: 2px solid #92400e; border-radius: 2px;
+        }
+        /* Arms */
+        .av-arm {
+            position: absolute; top: 50px; width: 13px; height: 27px;
+            background: #dc2626; border: 3px solid #7f1d1d; border-radius: 5px;
+            transform-origin: top center; z-index: 2;
+        }
+        .av-arm::after {
+            content: ""; position: absolute; bottom: -3px; left: -2px; width: 11px; height: 8px;
+            background: #fde68a; border: 2px solid #92400e; border-radius: 3px;
+        }
+        .av-arm.left { left: 1px; }
+        .av-arm.right { right: 1px; }
+
+        .voxel-avatar.walking-patrol .av-arm.left { animation: swingArmA 0.36s ease-in-out infinite alternate; }
+        .voxel-avatar.walking-patrol .av-arm.right { animation: swingArmB 0.36s ease-in-out infinite alternate; }
+        .voxel-avatar.hopping .av-arm.left { animation: swingArmA 0.28s ease-in-out infinite alternate; }
+        .voxel-avatar.hopping .av-arm.right { animation: swingArmB 0.28s ease-in-out infinite alternate; }
+        .voxel-avatar.celebrate .av-arm.left, .voxel-avatar.surprised .av-arm.left { transform: rotate(-145deg); }
+        .voxel-avatar.celebrate .av-arm.right, .voxel-avatar.surprised .av-arm.right { transform: rotate(145deg); }
+
+        /* Legs */
+        .av-leg {
+            position: absolute; top: 78px; width: 15px; height: 24px;
+            background: #1e293b; border: 3px solid #0f172a; border-radius: 4px;
+            transform-origin: top center; z-index: 2;
+        }
+        .av-leg.left { left: 15px; }
+        .av-leg.right { right: 15px; }
+
+        .voxel-avatar.walking-patrol .av-leg.left { animation: swingLegA 0.36s ease-in-out infinite alternate; }
+        .voxel-avatar.walking-patrol .av-leg.right { animation: swingLegB 0.36s ease-in-out infinite alternate; }
+        .voxel-avatar.hopping .av-leg.left { animation: swingLegA 0.28s ease-in-out infinite alternate; }
+        .voxel-avatar.hopping .av-leg.right { animation: swingLegB 0.28s ease-in-out infinite alternate; }
+
+        .home-controls {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .toggle-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 18px;
+            border-radius: 999px;
+            background: rgba(15, 23, 42, 0.72);
+            border: 2.5px solid rgba(255, 255, 255, 0.35);
+            cursor: pointer;
+            font-weight: 800;
+            font-size: 0.94rem;
+        }
+
+        .switch { position: relative; width: 44px; height: 24px; flex-shrink: 0; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; inset: 0; border-radius: 999px; background: rgba(255, 255, 255, 0.28); transition: 0.22s; }
+        .slider::before {
+            content: ""; position: absolute; width: 18px; height: 18px; left: 3px; bottom: 3px;
+            border-radius: 50%; background: #fff; transition: 0.22s;
+        }
+        .switch input:checked + .slider { background: var(--gold); }
+        .switch input:checked + .slider::before { transform: translateX(20px); background: #3f1d06; }
+
+        .shortcut-hint {
+            font-size: 0.85rem;
+            color: #bae6fd;
+            font-weight: 700;
+        }
+        .kbd {
+            display: inline-block; padding: 2px 8px; border-radius: 6px;
+            background: rgba(255, 255, 255, 0.16); border: 1.5px solid rgba(255, 255, 255, 0.35);
+            font-family: 'Fredoka', sans-serif; font-size: 0.8rem; color: var(--gold-bright); margin: 0 2px;
+        }
+
+        /* =========================================================
+           5. PLAYING SCREEN — VINYL RECORD + 5-EMOJI WAVE
+        ========================================================= */
+        .playing-view {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            gap: 18px;
+        }
+        .playing-view.active { display: flex; animation: fadeUp 0.32s ease; }
+
+        .playing-hero-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 28px;
+        }
+
+        .vinyl-stage {
+            position: relative;
+            width: 268px;
+            height: 242px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .vinyl-record {
+            width: 220px;
+            height: 220px;
+            border-radius: 50%;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: repeating-radial-gradient(circle at center, #0f172a 0px, #0f172a 3px, #1e293b 4px, #090d16 5.5px);
+            border: 8px solid #ffffff;
+            box-shadow: 0 12px 0 rgba(15, 23, 42, 0.45), 0 18px 36px rgba(0, 0, 0, 0.45);
+        }
+        .vinyl-record.spinning { animation: spinSlow 2.6s linear infinite; }
+
+        .vinyl-sheen {
+            position: absolute; inset: 8px; border-radius: 50%; pointer-events: none;
+            background: conic-gradient(from 15deg, transparent 0deg 32deg, rgba(255,255,255,0.16) 52deg, transparent 78deg 195deg, rgba(255,255,255,0.12) 225deg, transparent 255deg);
+        }
+
+        .vinyl-label {
+            width: 82px; height: 82px; border-radius: 50%;
+            background: radial-gradient(circle at 35% 30%, #f43f5e 0%, #be123c 55%, #881337 100%);
+            border: 4px solid var(--gold);
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+        }
+        .vinyl-note { font-size: 1.5rem; line-height: 1; color: var(--gold-bright); margin-bottom: 2px; }
+        .vinyl-spindle { width: 12px; height: 12px; border-radius: 50%; background: #0f172a; border: 2px solid var(--gold-bright); }
+
+        .tonearm {
+            position: absolute; top: 12px; right: -4px; width: 108px; height: 16px;
+            transform-origin: 94px 8px; transform: rotate(-56deg);
+            transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1); z-index: 5; pointer-events: none;
+        }
+        .tonearm.playing { transform: rotate(-20deg); }
+        .tonearm-pivot {
+            position: absolute; right: 0; top: -5px; width: 26px; height: 26px; border-radius: 50%;
+            background: radial-gradient(circle at 35% 35%, #fef08a, #d97706); border: 2.5px solid #78350f;
+        }
+        .tonearm-rod {
+            position: absolute; right: 14px; top: 4px; width: 86px; height: 7px; border-radius: 999px;
+            background: linear-gradient(180deg, #fef08a, #d97706);
+        }
+        .tonearm-head {
+            position: absolute; left: 2px; top: 0; width: 18px; height: 14px; border-radius: 4px;
+            background: #fef08a; border: 2px solid #78350f;
+        }
+
+        .emoji-wave-row {
+            display: flex; align-items: center; justify-content: center; flex-wrap: wrap;
+            gap: clamp(10px, 2.5vw, 22px); padding: 6px 8px;
+        }
+
+        .wave-badge {
+            width: clamp(58px, 10vw, 76px);
+            height: clamp(58px, 10vw, 76px);
+            border-radius: 20px;
+            background: #ffffff;
+            border: 4px solid var(--gold);
+            box-shadow: 0 6px 0 var(--gold-dark), 0 12px 22px rgba(15, 23, 42, 0.3);
+            display: flex; align-items: center; justify-content: center;
+            font-size: clamp(2rem, 4.5vw, 2.8rem);
+            user-select: none;
+            animation: sineWave 1.4s ease-in-out infinite;
+        }
+        .wave-badge:nth-child(1) { animation-delay: 0s; }
+        .wave-badge:nth-child(2) { animation-delay: 0.16s; }
+        .wave-badge:nth-child(3) { animation-delay: 0.32s; }
+        .wave-badge:nth-child(4) { animation-delay: 0.48s; }
+        .wave-badge:nth-child(5) { animation-delay: 0.64s; }
+        .emoji-wave-row.paused .wave-badge { animation-play-state: paused; }
+
+        .passing-headline {
+            font-family: 'Fredoka', sans-serif;
+            font-size: clamp(1.7rem, 4vw, 2.5rem);
+            font-weight: 700;
+            text-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+        }
+
+        /* Flat, non-button STOP status heading */
+        .stop-badge {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            background: none;
+            border: none;
+            box-shadow: none;
+            padding: 0;
+            text-align: center;
+        }
+        .stop-badge.show {
+            display: flex;
+            animation: fadeUp 0.28s ease;
+        }
+        .stop-heading {
+            font-family: 'Fredoka', sans-serif;
+            font-size: clamp(2rem, 5vw, 3rem);
+            font-weight: 700;
+            color: var(--gold-bright);
+            line-height: 1.1;
+            text-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+        }
+        .stop-subtext {
+            font-family: 'Nunito', sans-serif;
+            font-size: clamp(1rem, 2.4vw, 1.3rem);
+            font-weight: 800;
+            color: #ffffff;
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+        }
+
+        .progress-track {
+            width: 100%; max-width: 560px; height: 24px; border-radius: 999px;
+            background: rgba(15, 23, 42, 0.78); border: 3px solid #ffffff;
+            padding: 3px; position: relative; overflow: hidden;
+        }
+        .progress-bar {
+            height: 100%; width: 0%; border-radius: 999px;
+            background: linear-gradient(90deg, #22c55e 0%, #facc15 55%, #ef4444 100%);
+            transition: width 0.08s linear;
+        }
+        .progress-bar.indeterminate {
+            width: 100% !important;
+            background: repeating-linear-gradient(90deg, #22c55e 0%, #facc15 22%, #ef4444 45%, #facc15 70%, #22c55e 100%);
+            background-size: 200% 100%;
+            animation: shimmerFlow 2s linear infinite;
+        }
+        .progress-label {
+            position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+            font-size: 0.76rem; font-weight: 900; letter-spacing: 0.8px;
+            text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9); text-transform: uppercase;
+        }
+
+        /* =========================================================
+           6. TRANSPARENT 3D FLIP CARDS (BUG-FREE ORIENTATION)
+        ========================================================= */
+        .card-stage {
+            display: none;
+            width: 100%;
+            max-width: 720px;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+            position: relative;
+            z-index: 15;
+        }
+        .card-stage.active {
+            display: flex;
+            animation: fadeUp 0.35s ease;
+        }
+
+        .card-scene {
+            width: 100%;
+            height: 400px;
+            perspective: 1600px;
+        }
+
+        .card-3d {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+            cursor: pointer;
+        }
+
+        .card-3d.is-flipped {
+            transform: rotateY(180deg);
+        }
+
+        .card-face {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            border-radius: 30px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            /* Transparent frosted glass so snowy mountains & pine trees show through clearly! */
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            border: 4px solid rgba(255, 255, 255, 0.85);
+            box-shadow: 0 12px 32px rgba(15, 23, 42, 0.25);
+        }
+
+        /* Back Face (Initial face-down state) */
+        .card-back {
+            transform: rotateY(0deg);
+        }
+
+        .card-back-inner {
+            flex: 1;
+            border-radius: 20px;
+            border: 3px dashed rgba(255, 255, 255, 0.8);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .card-back-emblem {
+            font-size: 4.2rem;
+            filter: drop-shadow(0 6px 12px rgba(15, 23, 42, 0.45));
+            animation: gentleSway 2.6s ease-in-out infinite;
+        }
+
+        .card-tap-badge {
+            padding: 10px 24px;
+            border-radius: 999px;
+            background: rgba(15, 23, 42, 0.72);
+            border: 2.5px solid #fef08a;
+            color: #fef08a;
+            font-family: 'Fredoka', sans-serif;
+            font-size: 1.08rem;
+            font-weight: 700;
+            box-shadow: 0 6px 16px rgba(15, 23, 42, 0.35);
+            animation: softPulse 1.1s ease-in-out infinite alternate;
+        }
+
+        /* Front Face (Rotated 180deg so it faces viewer cleanly when flipped — NEVER mirrored!) */
+        .card-front {
+            transform: rotateY(180deg);
+        }
+
+        .card-foil-frame {
+            flex: 1;
+            border-radius: 20px;
+            border: 3px dashed rgba(255, 255, 255, 0.82);
+            padding: 24px 26px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            text-align: center;
+        }
+
+        .category-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 22px;
+            border-radius: 14px;
+            font-family: 'Fredoka', sans-serif;
+            font-size: 1.08rem;
+            font-weight: 700;
+            background: rgba(15, 23, 42, 0.78);
+            color: #ffffff;
+            border: 2.5px solid rgba(255, 255, 255, 0.65);
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.3);
+        }
+
+        .card-front.type-dare .category-pill { border-color: #f87171; }
+        .card-front.type-quiz .category-pill { border-color: #4ade80; }
+        .card-front.type-wild .category-pill { border-color: #facc15; color: #fef08a; }
+
+        .card-main-text {
+            font-family: 'Fredoka', sans-serif;
+            font-size: clamp(1.65rem, 3.8vw, 2.5rem);
+            font-weight: 700;
+            line-height: 1.28;
+            margin: 16px 0;
+            max-width: 94%;
+            color: #ffffff;
+            text-shadow: 0 3px 10px rgba(15, 23, 42, 0.85), 0 1px 3px rgba(0, 0, 0, 0.9);
+        }
+
+        .answer-box {
+            display: none;
+            padding: 11px 24px;
+            border-radius: 16px;
+            background: #ffffff;
+            color: #14532d;
+            font-family: 'Fredoka', sans-serif;
+            font-size: clamp(1.2rem, 2.6vw, 1.55rem);
+            font-weight: 700;
+            border: 3px solid var(--gold);
+            box-shadow: 0 6px 0 rgba(15, 23, 42, 0.28);
+            margin-top: 6px;
+        }
+        .answer-box.show { display: inline-block; animation: popIn 0.25s ease; }
+
+        .card-bottom-slot {
+            min-height: 52px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        /* Solid Opaque Bottom Timer Dock & Action Buttons */
+        .timer-dock {
+            width: 100%;
+            max-width: 560px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            padding: 12px 22px;
+            border-radius: 24px;
+            background: var(--slate-opaque);
+            border: 4px solid #ffffff;
+            box-shadow: 0 8px 0 rgba(15, 23, 42, 0.45), 0 16px 30px rgba(0, 0, 0, 0.35);
+            position: relative;
+            z-index: 20;
+        }
+
+        .ring-wrap { position: relative; width: 68px; height: 68px; flex-shrink: 0; }
+        .ring-svg { width: 68px; height: 68px; transform: rotate(-90deg); }
+        .ring-bg { fill: none; stroke: rgba(255, 255, 255, 0.18); stroke-width: 7; }
+        .ring-progress {
+            fill: none; stroke: #4ade80; stroke-width: 7; stroke-linecap: round;
+            stroke-dasharray: 175.93; stroke-dashoffset: 0;
+            transition: stroke-dashoffset 0.9s linear, stroke 0.25s ease;
+        }
+        .ring-progress.warn { stroke: #facc15; }
+        .ring-progress.danger { stroke: #ef4444; }
+        .ring-text {
+            position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+            font-family: 'Fredoka', sans-serif; font-size: 1.45rem; font-weight: 700;
+        }
+        .ring-text.danger { color: #fca5a5; animation: softPulse 0.4s infinite alternate; }
+        .timer-btns { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+        .card-actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            padding: 12px 18px;
+            border-radius: 24px;
+            background: var(--slate-opaque);
+            border: 3px solid rgba(255, 255, 255, 0.28);
+            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
+            position: relative;
+            z-index: 20;
+        }
+
+        /* =========================================================
+           7. LUCK DRAW OVERLAY (PRIZE VS SAFE/FUN)
+        ========================================================= */
+        .luck-overlay {
+            position: fixed; inset: 0; z-index: 240;
+            background: rgba(15, 23, 42, 0.88); backdrop-filter: blur(8px);
+            display: none; align-items: center; justify-content: center; padding: 20px;
+        }
+        .luck-overlay.open { display: flex; animation: fadeUp 0.25s ease; }
+        .luck-panel {
+            width: 100%; max-width: 520px; text-align: center;
+            display: flex; flex-direction: column; align-items: center; gap: 16px;
+        }
+        .luck-title h2 { font-size: clamp(1.8rem, 4vw, 2.4rem); color: var(--gold-bright); }
+        .luck-title p { color: #bae6fd; font-weight: 800; }
+
+        .luck-scene { width: 100%; max-width: 400px; height: 295px; perspective: 1300px; cursor: pointer; }
+        .luck-3d {
+            width: 100%; height: 100%; position: relative;
+            transform-style: preserve-3d; transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .luck-3d.is-flipped { transform: rotateY(180deg); }
+        .luck-face {
+            position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+            border-radius: 30px; border: 5px solid #ffffff; padding: 20px;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            box-shadow: 0 12px 0 rgba(15, 23, 42, 0.45);
+        }
+        .luck-back { background: linear-gradient(145deg, #f59e0b 0%, #b45309 100%); color: #3f1d06; }
+        .luck-front { transform: rotateY(180deg); }
+        .luck-front.prize { background: linear-gradient(155deg, #fef08a 0%, #facc15 55%, #f59e0b 100%); color: #3f1d06; }
+        .luck-front.safe { background: linear-gradient(155deg, #38bdf8 0%, #0284c7 100%); color: #fff; }
+        .luck-pill {
+            padding: 7px 20px; border-radius: 14px; font-family: 'Fredoka', sans-serif;
+            font-size: 1rem; font-weight: 700; margin-bottom: 12px; background: rgba(0,0,0,0.22);
+        }
+        .luck-front.prize .luck-pill { background: #3f1d06; color: var(--gold-bright); }
+        .luck-msg { font-family: 'Fredoka', sans-serif; font-size: clamp(1.5rem, 3.5vw, 2.15rem); font-weight: 700; line-height: 1.25; }
+
+        /* =========================================================
+           8. 2-TAB EDIT CARDS & PRIZES MODAL
+        ========================================================= */
+        .modal-overlay {
+            position: fixed; inset: 0; z-index: 250;
+            background: rgba(15, 23, 42, 0.82); backdrop-filter: blur(8px);
+            display: none; align-items: center; justify-content: center; padding: 16px;
+        }
+        .modal-overlay.open { display: flex; }
+        .modal-box {
+            width: 100%; max-width: 780px; max-height: 88vh; border-radius: 28px;
+            background: #0f172a; border: 4px solid #ffffff;
+            color: #f8fafc; display: flex; flex-direction: column; overflow: hidden;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6); animation: popIn 0.22s ease;
+        }
+        .modal-head {
+            padding: 16px 24px; display: flex; align-items: center; justify-content: space-between;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.12);
+        }
+        .modal-head h2 { color: var(--gold-bright); font-size: 1.35rem; }
+        .modal-x {
+            width: 36px; height: 36px; border-radius: 12px; border: 2px solid rgba(255,255,255,0.3);
+            background: #1e293b; color: #fff; font-size: 1.1rem; cursor: pointer;
+        }
+        .modal-tabs {
+            display: flex; gap: 8px; padding: 12px 24px 0;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.12); background: rgba(0,0,0,0.2);
+        }
+        .tab-btn {
+            font-family: 'Fredoka', sans-serif; padding: 10px 18px; border: none;
+            background: transparent; color: #94a3b8; font-weight: 700; font-size: 0.96rem;
+            border-bottom: 4px solid transparent; cursor: pointer;
+        }
+        .tab-btn.active { color: var(--gold-bright); border-bottom-color: var(--gold); }
+        .modal-body { padding: 20px 24px; overflow-y: auto; flex: 1; }
+        .tab-pane { display: none; }
+        .tab-pane.active { display: block; }
+        .form-card {
+            background: #1e293b; border: 2px solid rgba(255,255,255,0.12);
+            border-radius: 18px; padding: 16px; margin-bottom: 18px; display: grid; gap: 10px;
+        }
+        .form-grid { display: grid; grid-template-columns: 165px 1fr; gap: 10px; }
+        .input-dark {
+            width: 100%; padding: 10px 13px; border-radius: 12px;
+            border: 2px solid rgba(255,255,255,0.25); background: #0f172a; color: #fff;
+            font-family: 'Nunito', sans-serif; font-size: 0.95rem; font-weight: 700;
+        }
+        .input-dark:focus { outline: none; border-color: var(--gold); }
+        .list-stack { display: flex; flex-direction: column; gap: 8px; }
+        .list-row {
+            display: flex; align-items: center; justify-content: space-between; gap: 12px;
+            padding: 11px 14px; border-radius: 14px; background: #1e293b; border: 2px solid rgba(255,255,255,0.08);
+        }
+        .tag {
+            display: inline-block; padding: 2px 9px; border-radius: 999px;
+            font-size: 0.72rem; font-weight: 900; text-transform: uppercase; margin-right: 6px;
+        }
+        .tag-dare { background: var(--red); color: #fff; }
+        .tag-quiz { background: var(--green); color: #052e16; }
+        .tag-wild { background: var(--gold); color: #3f1d06; }
+        .tag-safe { background: #0284c7; color: #fff; }
+        .modal-foot {
+            padding: 14px 24px; border-top: 2px solid rgba(255,255,255,0.12);
+            display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(110px);
+            z-index: 400; padding: 12px 24px; border-radius: 16px;
+            background: #0f172a; color: var(--gold-bright); border: 3px solid var(--gold);
+            font-family: 'Fredoka', sans-serif; font-size: 0.98rem;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+            transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1); pointer-events: none;
+        }
+        .toast.show { transform: translateX(-50%) translateY(0); }
+
+        /* Keyframes */
+        @keyframes cloudDrift { from { transform: translateX(0); } to { transform: translateX(calc(100vw + 260px)); } }
+        @keyframes gentleSway { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
+        @keyframes twinkle { from { opacity: 0.45; transform: scale(0.9); } to { opacity: 1; transform: scale(1.15); } }
+        @keyframes starGlow { from { transform: scale(0.95); } to { transform: scale(1.08); } }
+        @keyframes ctaBounceGlow { from { transform: translateY(0); } to { transform: translateY(-4px); } }
+        @keyframes spinSlow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        @keyframes sineWave { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-16px) rotate(3deg); } }
+        @keyframes shimmerFlow { from { background-position: 0% 0%; } to { background-position: 200% 0%; } }
+        @keyframes softPulse { from { transform: scale(1); } to { transform: scale(1.05); } }
+        @keyframes avatarPatrol {
+            0% { left: 8%; transform: scaleX(1); }
+            45% { left: 80%; transform: scaleX(1); }
+            50% { left: 80%; transform: scaleX(-1); }
+            95% { left: 8%; transform: scaleX(-1); }
+            100% { left: 8%; transform: scaleX(1); }
+        }
+        @keyframes avBobWalk { from { transform: translateY(0); } to { transform: translateY(-7px); } }
+        @keyframes avHop { from { transform: translateY(0) scaleY(0.95); } to { transform: translateY(-22px) scaleY(1.05); } }
+        @keyframes avSurprised { from { transform: scale(1.02) rotate(-4deg); } to { transform: scale(1.08) rotate(4deg); } }
+        @keyframes avCelebrate { from { transform: translateY(0) scaleY(0.94); } to { transform: translateY(-28px) scaleY(1.06); } }
+        @keyframes swingArmA { from { transform: rotate(-28deg); } to { transform: rotate(28deg); } }
+        @keyframes swingArmB { from { transform: rotate(28deg); } to { transform: rotate(-28deg); } }
+        @keyframes swingLegA { from { transform: rotate(24deg); } to { transform: rotate(-24deg); } }
+        @keyframes swingLegB { from { transform: rotate(-24deg); } to { transform: rotate(24deg); } }
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes popIn { from { opacity: 0; transform: scale(0.92); } to { opacity: 1; transform: scale(1); } }
+    </style>
+</head>
+<body>
+
+    <!-- Floating Blocky Clouds -->
+    <div class="clouds-layer">
+        <div class="voxel-cloud cloud-1"></div>
+        <div class="voxel-cloud cloud-2"></div>
+        <div class="voxel-cloud cloud-3"></div>
+        <div class="voxel-cloud cloud-4"></div>
+    </div>
+
+    <!-- Fixed Blocky Voxel Snowy Mountain & Pine Forest Background -->
+    <div class="voxel-landscape-bg" aria-hidden="true">
+        <svg viewBox="0 0 1440 460" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">
+            <!-- Far Blocky Snowy Mountains -->
+            <g fill="#60a5fa" opacity="0.72">
+                <polygon points="0,330 0,200 130,200 130,130 220,130 220,210 340,210 340,330"/>
+                <polygon points="290,330 290,180 410,180 410,95 540,95 540,175 660,175 660,330"/>
+                <polygon points="620,330 620,190 760,190 760,115 890,115 890,200 1020,200 1020,330"/>
+                <polygon points="970,330 970,170 1110,170 1110,80 1250,80 1250,165 1370,165 1370,220 1440,220 1440,330"/>
+            </g>
+            <g fill="#e0f2fe" opacity="0.9">
+                <rect x="130" y="130" width="90" height="28"/>
+                <rect x="410" y="95" width="130" height="34"/>
+                <rect x="760" y="115" width="130" height="30"/>
+                <rect x="1110" y="80" width="140" height="36"/>
+            </g>
+
+            <!-- Mid Blocky Snowy Mountains -->
+            <g fill="#1e40af" stroke="#0f172a" stroke-width="3">
+                <rect x="-10" y="210" width="210" height="170"/>
+                <rect x="65" y="155" width="110" height="60"/>
+                <rect x="190" y="235" width="230" height="145"/>
+                <rect x="260" y="185" width="100" height="55"/>
+                <rect x="440" y="255" width="200" height="125"/>
+                <rect x="790" y="245" width="220" height="135"/>
+                <rect x="860" y="190" width="100" height="60"/>
+                <rect x="1030" y="210" width="240" height="170"/>
+                <rect x="1100" y="150" width="120" height="65"/>
+                <rect x="1260" y="190" width="200" height="190"/>
+                <rect x="1310" y="135" width="100" height="60"/>
+            </g>
+            <g fill="#f8fafc" stroke="#bae6fd" stroke-width="2">
+                <rect x="65" y="155" width="110" height="26"/>
+                <rect x="260" y="185" width="100" height="24"/>
+                <rect x="860" y="190" width="100" height="24"/>
+                <rect x="1100" y="150" width="120" height="28"/>
+                <rect x="1310" y="135" width="100" height="26"/>
+            </g>
+
+            <!-- Snowy Ground Hills -->
+            <rect x="-10" y="348" width="1460" height="120" fill="#e0f2fe" stroke="#bae6fd" stroke-width="4"/>
+            <rect x="-10" y="366" width="1460" height="104" fill="#f0f9ff"/>
+
+            <!-- Pine Forest (Left) -->
+            <g transform="translate(22,250)">
+                <rect x="28" y="88" width="18" height="28" fill="#78350f" stroke="#451a03" stroke-width="2.5"/>
+                <rect x="0" y="58" width="74" height="32" rx="4" fill="#15803d" stroke="#052e16" stroke-width="2.5"/>
+                <rect x="10" y="32" width="54" height="28" rx="4" fill="#16a34a" stroke="#052e16" stroke-width="2.5"/>
+                <rect x="21" y="10" width="32" height="24" rx="4" fill="#22c55e" stroke="#052e16" stroke-width="2.5"/>
+                <rect x="21" y="10" width="32" height="9" rx="3" fill="#ffffff"/>
+                <rect x="10" y="32" width="54" height="8" rx="3" fill="#ffffff"/>
+            </g>
+            <g transform="translate(88,274) scale(0.85)">
+                <rect x="28" y="88" width="18" height="28" fill="#78350f" stroke="#451a03" stroke-width="2.5"/>
+                <rect x="0" y="58" width="74" height="32" rx="4" fill="#0f766e" stroke="#042f2e" stroke-width="2.5"/>
+                <rect x="10" y="32" width="54" height="28" rx="4" fill="#0d9488" stroke="#042f2e" stroke-width="2.5"/>
+                <rect x="21" y="10" width="32" height="24" rx="4" fill="#14b8a6" stroke="#042f2e" stroke-width="2.5"/>
+                <rect x="21" y="10" width="32" height="9" rx="3" fill="#ffffff"/>
+                <rect x="10" y="32" width="54" height="8" rx="3" fill="#ffffff"/>
+            </g>
+            <g transform="translate(152,240) scale(1.08)">
+                <rect x="28" y="88" width="18" height="28" fill="#78350f" stroke="#451a03" stroke-width="2.5"/>
+                <rect x="0" y="58" width="74" height="32" rx="4" fill="#166534" stroke="#052e16" stroke-width="2.5"/>
+                <rect x="10" y="32" width="54" height="28" rx="4" fill="#15803d" stroke="#052e16" stroke-width="2.5"/>
+                <rect x="21" y="10" width="32" height="24" rx="4" fill="#22c55e" stroke="#052e16" stroke-width="2.5"/>
+                <rect x="21" y="10" width="32" height="9" rx="3" fill="#ffffff"/>
+                <rect x="10" y="32" width="54" height="8" rx="3" fill="#ffffff"/>
+            </g>
+            <g transform="translate(232,276) scale(0.82)">
+                <rect x="28" y="88" width="18" height="28" fill="#78350f" stroke="#451a03" stroke-width="2.5"/>
+                <rect x="0" y="58" width="74" height="32" rx="4" fill="#15803d" stroke="#052e16" stroke-width="2.5"/>
+                <rect x="10" y="32" width="54" height="28" rx="4" fill="#22c55e" stroke="#052e16" stroke-width="2.5"/>
+                <rect x="21" y="10" width="32" height="24" rx="4" fill="#4ade80" stroke="#052e16" stroke-width="2.5"/>
+                <rect x="21" y="10" width="32" height="9" rx="3" fill="#ffffff"/>
+            </g>
+
+            <!-- Mid Horizon Pine Trees -->
+            <g transform="translate(320,286) scale(0.68)">
+                <rect x="28" y="88" width="18" height="24" fill="#78350f"/>
+                <rect x="0" y="58" width="74" height="32" rx="4" fill="#0f766e"/>
+                <rect x="10" y="32" width="54" height="28" rx="4" fill="#0d9488"/>
+                <rect x="21" y="10" width="32" height="24" rx="4" fill="#2dd4bf"/>
+                <rect x="21" y="10" width="32" height="9" rx="3" fill="#f0f9ff"/>
+            </g>
+            <g transform="translate(465,288) scale(0.62)">
+                <rect x="28" y="88" width="18" height="24" fill="#78350f"/>
+                <rect x="0" y="58" width="74" height="32" rx="4" fill="#166534"/>
+                <rect x="10" y="32" width="54" height="28" rx="4" fill="#15803d"/>
+                <rect x="21" y="10" width="32" height="24" rx="4" fill="#22c55e"/>
+                <rect x="21" y="10" width="32" height="9" rx="3" fill="#f0f9ff"/>
+            </g>
+            <g transform="translate(915,286) scale(0.65)">
+                <rect x="28" y="88" width="18" height="24" fill="#78350f"/>
+                <rect x="0" y="58" width="74" height="32" rx="4" fill="#0f766e"/>
+                <rect x="10" y="32" width="54" height="28" rx="4" fill="#0d9488"/>
+                <rect x="21" y="10" width="32" height="24" rx="4" fill="#2dd4bf"/>
+                <rect x="21" y="10" width="32" height="9" rx="3" fill="#f0f9ff"/>
+            </g>
+            <g transform="translate(1035,282) scale(0.74)">
+                <rect x="28" y="88" width="18" height="24" fill="#78350f"/>
+                <rect x="0" y="58" width="74" height="32" rx="4" fill="#15803d"/>
+                <rect x="10" y="32" width="54" height="28" rx="4" fill="#16a34a"/>
+                <rect x="21" y="10" width="32" height="24" rx="4" fill="#22c55e"/>
+                <rect x="21" y="10" width="32" height="9" rx="3" fill="#f0f9ff"/>
+            </g>
+
+            <!-- Pine Forest (Right) -->
+            <g transform="translate(1140,248) scale(1.02)">
+                <rect x="28" y="88" width="18" height="28" fill="#78350f" stroke="#451a03" stroke-width="2.5"/>
+                <rect x="0" y="58" width="74" height="32" rx="4" fill="#166534" stroke="#052e16" stroke-width="2.5"/>
+                <rect x="10" y="32" width="54" height="28" rx="4" fill="#15803d" stroke="#052e16" stroke-width="2.5"/>
+                <rect x="21" y="10" width="32" height="24" rx="4" fill="#22c55e" stroke="#052e16" stroke-width="2.5"/>
+                <rect x="21" y="10" width="32" height="9" rx="3" fill="#ffffff"/>
+                <rect x="10" y="32" width="54" height="8" rx="3" fill="#ffffff"/>
+            </g>
+            <g transform="translate(1224,274) scale(0.84)">
+                <rect x="28" y="88" width="18" height="28" fill="#78350f" stroke="#451a03" stroke-width="2.5"/>
+                <rect x="0" y="58" width="74" height="32" rx="4" fill="#0f766e" stroke="#042f2e" stroke-width="2.5"/>
+                <rect x="10" y="32" width="54" height="28" rx="4" fill="#0d9488" stroke="#042f2e" stroke-width="2.5"/>
+                <rect x="21" y="10" width="32" height="24" rx="4" fill="#14b8a6" stroke="#042f2e" stroke-width="2.5"/>
+                <rect x="21" y="10" width="32" height="9" rx="3" fill="#ffffff"/>
+                <rect x="10" y="32" width="54" height="8" rx="3" fill="#ffffff"/>
+            </g>
+            <g transform="translate(1292,238) scale(1.1)">
+                <rect x="28" y="88" width="18" height="28" fill="#78350f" stroke="#451a03" stroke-width="2.5"/>
+                <rect x="0" y="58" width="74" height="32" rx="4" fill="#15803d" stroke="#052e16" stroke-width="2.5"/>
+                <rect x="10" y="32" width="54" height="28" rx="4" fill="#16a34a" stroke="#052e16" stroke-width="2.5"/>
+                <rect x="21" y="10" width="32" height="24" rx="4" fill="#22c55e" stroke="#052e16" stroke-width="2.5"/>
+                <rect x="21" y="10" width="32" height="9" rx="3" fill="#ffffff"/>
+                <rect x="10" y="32" width="54" height="8" rx="3" fill="#ffffff"/>
+            </g>
+            <g transform="translate(1368,264) scale(0.92)">
+                <rect x="28" y="88" width="18" height="28" fill="#78350f" stroke="#451a03" stroke-width="2.5"/>
+                <rect x="0" y="58" width="74" height="32" rx="4" fill="#166534" stroke="#052e16" stroke-width="2.5"/>
+                <rect x="10" y="32" width="54" height="28" rx="4" fill="#22c55e" stroke="#052e16" stroke-width="2.5"/>
+                <rect x="21" y="10" width="32" height="24" rx="4" fill="#4ade80" stroke="#052e16" stroke-width="2.5"/>
+                <rect x="21" y="10" width="32" height="9" rx="3" fill="#ffffff"/>
+            </g>
+        </svg>
+    </div>
+
+    <!-- Canvases -->
+    <canvas id="snowCanvas"></canvas>
+    <canvas id="confettiCanvas"></canvas>
+
+    <!-- Static Bottom Snowy Ground Props (Gifts & Snowman, NO running animals) -->
+    <div class="snow-props-layer" aria-hidden="true">
+        <div class="ground-gift" style="left: 4%; font-size: 2.3rem;">🎁</div>
+        <div class="ground-gift" style="left: 9%; bottom: 16px; font-size: 1.75rem;">🎀</div>
+        <div class="ground-snowman">⛄</div>
+        <div class="ground-gift" style="right: 12%; font-size: 2.1rem;">🎁</div>
+        <div class="ground-gift" style="right: 5%; bottom: 14px; font-size: 2.5rem;">🎁</div>
+    </div>
+
+    <!-- App Shell -->
+    <div class="app-shell">
+        <header class="topbar">
+            <div class="brand">
+                <div class="brand-logo">🎄</div>
+                <div>
+                    <h1>Christmas Pass the Ball</h1>
+                    <div class="brand-sub">BLOCKY VOXEL TOY • ECO PAPERLESS</div>
+                </div>
+            </div>
+            <div class="topbar-actions">
+                <span class="prize-badge" id="prizeBadge">🎁 Prizes Left: 5</span>
+                <button class="btn btn-pill" id="muteBtn" type="button">🔊 Sound On</button>
+                <button class="btn btn-pill" id="editBtn" type="button">✏️ Edit Cards</button>
+                <button class="btn btn-pill" id="resetBtn" type="button">🔄 Reset</button>
+            </div>
+        </header>
+
+        <main>
+            <section class="stage-card" id="mainStage">
+                <!-- HOME SCREEN -->
+                <div class="home-view" id="homeView">
+                    <div class="voxel-scene">
+                        <svg class="home-tree-svg" viewBox="0 0 280 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Blocky voxel Christmas tree with 3 gift boxes">
+                            <rect x="120" y="188" width="40" height="44" rx="4" fill="#78350f" stroke="#451a03" stroke-width="4"/>
+                            <rect x="52" y="148" width="176" height="44" rx="6" fill="#16a34a" stroke="#14532d" stroke-width="4"/>
+                            <rect x="64" y="156" width="32" height="12" rx="3" fill="#4ade80" opacity="0.6"/>
+                            <rect x="76" y="106" width="128" height="44" rx="6" fill="#22c55e" stroke="#14532d" stroke-width="4"/>
+                            <rect x="88" y="114" width="28" height="10" rx="3" fill="#86efac" opacity="0.65"/>
+                            <rect x="102" y="66" width="76" height="42" rx="6" fill="#16a34a" stroke="#14532d" stroke-width="4"/>
+                            <rect x="122" y="42" width="36" height="26" rx="5" fill="#22c55e" stroke="#14532d" stroke-width="4"/>
+                            <g class="star-top">
+                                <rect x="124" y="10" width="32" height="32" rx="5" fill="#facc15" stroke="#b45309" stroke-width="4"/>
+                                <rect x="132" y="18" width="16" height="16" rx="3" fill="#fef08a"/>
+                            </g>
+                            <rect class="twinkle-1" x="80" y="164" width="14" height="14" rx="3" fill="#ef4444" stroke="#7f1d1d" stroke-width="2.5"/>
+                            <rect class="twinkle-2" x="132" y="160" width="14" height="14" rx="3" fill="#facc15" stroke="#92400e" stroke-width="2.5"/>
+                            <rect class="twinkle-3" x="184" y="166" width="14" height="14" rx="3" fill="#38bdf8" stroke="#0369a1" stroke-width="2.5"/>
+                            <rect class="twinkle-2" x="100" y="120" width="13" height="13" rx="3" fill="#facc15" stroke="#92400e" stroke-width="2.5"/>
+                            <rect class="twinkle-1" x="164" y="122" width="13" height="13" rx="3" fill="#ef4444" stroke="#7f1d1d" stroke-width="2.5"/>
+                            <rect class="twinkle-3" x="132" y="80" width="13" height="13" rx="3" fill="#ffffff" stroke="#cbd5e1" stroke-width="2.5"/>
+                            <g transform="translate(26, 192)">
+                                <rect x="0" y="8" width="46" height="38" rx="5" fill="#ef4444" stroke="#7f1d1d" stroke-width="3.5"/>
+                                <rect x="18" y="8" width="10" height="38" fill="#facc15"/>
+                                <rect x="-3" y="2" width="52" height="11" rx="4" fill="#f87171" stroke="#7f1d1d" stroke-width="3"/>
+                            </g>
+                            <g transform="translate(198, 196)">
+                                <rect x="0" y="8" width="42" height="34" rx="5" fill="#f59e0b" stroke="#92400e" stroke-width="3.5"/>
+                                <rect x="16" y="8" width="10" height="34" fill="#ef4444"/>
+                                <rect x="-3" y="2" width="48" height="10" rx="4" fill="#fde047" stroke="#92400e" stroke-width="3"/>
+                            </g>
+                            <g transform="translate(148, 200)">
+                                <rect x="0" y="6" width="38" height="30" rx="5" fill="#22c55e" stroke="#14532d" stroke-width="3.5"/>
+                                <rect x="14" y="6" width="10" height="30" fill="#fef08a"/>
+                                <rect x="-2" y="1" width="42" height="9" rx="3" fill="#4ade80" stroke="#14532d" stroke-width="3"/>
+                            </g>
+                        </svg>
+
+                        <div class="voxel-snow-ground"></div>
+
+                        <div class="avatar-track">
+                            <div class="voxel-avatar walking-patrol" id="homeAvatar">
+                                <div class="av-body-wrap">
+                                    <div class="av-hat"><div class="av-pom"></div></div>
+                                    <div class="av-hat-brim"></div>
+                                    <div class="av-head">
+                                        <div class="av-eye left"></div><div class="av-eye right"></div>
+                                        <div class="av-cheek left"></div><div class="av-cheek right"></div>
+                                        <div class="av-smile"></div>
+                                    </div>
+                                    <div class="av-arm left"></div>
+                                    <div class="av-torso"><div class="av-belt"><div class="av-buckle"></div></div></div>
+                                    <div class="av-arm right"></div>
+                                    <div class="av-leg left"></div><div class="av-leg right"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="home-controls">
+                        <button class="btn btn-cta-gold" id="startBtn" type="button">▶️ Start Passing!</button>
+                        <label class="toggle-pill">
+                            <span class="switch">
+                                <input type="checkbox" id="hideTimerToggle" checked>
+                                <span class="slider"></span>
+                            </span>
+                            <span>Hide Timer (Surprise Stop!)</span>
+                        </label>
+                        <div class="shortcut-hint">
+                            <span id="deckCountHome">15</span> cards left • Press <span class="kbd">Space</span> to Start / Stop / Flip
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PLAYING & STOPPED SCREEN -->
+                <div class="playing-view" id="playingView">
+                    <div class="playing-hero-row">
+                        <div class="vinyl-stage">
+                            <div class="vinyl-record" id="vinylRecord">
+                                <div class="vinyl-sheen"></div>
+                                <div class="vinyl-label">
+                                    <span class="vinyl-note">♪</span>
+                                    <div class="vinyl-spindle"></div>
+                                </div>
+                            </div>
+                            <div class="tonearm" id="tonearm">
+                                <div class="tonearm-rod"></div>
+                                <div class="tonearm-head"></div>
+                                <div class="tonearm-pivot"></div>
+                            </div>
+                        </div>
+
+                        <div class="voxel-avatar side-mode hopping" id="playAvatar">
+                            <div class="av-body-wrap">
+                                <div class="av-hat"><div class="av-pom"></div></div>
+                                <div class="av-hat-brim"></div>
+                                <div class="av-head">
+                                    <div class="av-eye left"></div><div class="av-eye right"></div>
+                                    <div class="av-cheek left"></div><div class="av-cheek right"></div>
+                                    <div class="av-smile"></div>
+                                </div>
+                                <div class="av-arm left"></div>
+                                <div class="av-torso"><div class="av-belt"><div class="av-buckle"></div></div></div>
+                                <div class="av-arm right"></div>
+                                <div class="av-leg left"></div><div class="av-leg right"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="emoji-wave-row" id="emojiWaveRow">
+                        <div class="wave-badge">🎁</div>
+                        <div class="wave-badge">🔔</div>
+                        <div class="wave-badge">⭐</div>
+                        <div class="wave-badge">🎅</div>
+                        <div class="wave-badge">🦌</div>
+                    </div>
+
+                    <div class="passing-headline" id="passingHeadline">Keep passing the ball!</div>
+                    <div class="stop-badge" id="stopBadge">
+                        <div class="stop-heading">🛑 STOP!</div>
+                        <div class="stop-subtext">Whoever holds the ball, it's your turn!</div>
+                    </div>
+
+                    <div class="progress-track">
+                        <div class="progress-bar" id="progressBar"></div>
+                        <div class="progress-label" id="progressLabel">Playing...</div>
+                    </div>
+
+                    <button class="btn btn-secondary" id="hostStopBtn" type="button" style="display: none;">
+                        ⏹️ Stop Now! (Host)
+                    </button>
+
+                    <button class="btn btn-open-card" id="openCardBtn" type="button" style="display: none;">
+                        🃏 Open Card
+                    </button>
+                </div>
+            </section>
+
+            <!-- TRANSPARENT 3D FLIP CARD STAGE -->
+            <section class="card-stage" id="cardStage">
+                <div class="card-scene">
+                    <div class="card-3d" id="card3d">
+                        <!-- Back Face -->
+                        <div class="card-face card-back">
+                            <div class="card-back-inner">
+                                <div class="card-back-emblem">❄️</div>
+                                <h2 style="font-size: 2rem; color: #fef08a; text-shadow: 0 3px 10px rgba(15,23,42,0.8);">Holiday Card</h2>
+                                <div class="card-tap-badge">👆 Tap Card to Flip!</div>
+                            </div>
+                        </div>
+                        <!-- Front Face (properly rotated 180deg, NEVER mirrored) -->
+                        <div class="card-face card-front type-dare" id="cardFront">
+                            <div class="card-foil-frame">
+                                <div class="category-pill" id="categoryPill">🔴 DARE</div>
+                                <div>
+                                    <div class="card-main-text" id="cardMainText">...</div>
+                                    <div class="answer-box" id="answerBox">Answer: ...</div>
+                                </div>
+                                <div class="card-bottom-slot">
+                                    <button class="btn btn-secondary btn-compact" id="showAnswerBtn" type="button" style="display: none;">👀 Show Answer</button>
+                                    <button class="btn btn-draw-them" id="drawActionBtn" type="button" style="display: none;">🎲 Draw Action for Them!</button>
+                                    <span id="wildNote" style="display: none; font-weight: 800; color: #fef08a; text-shadow: 0 2px 6px rgba(0,0,0,0.8);">Have fun with this twist!</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Solid Opaque Timer Dock -->
+                <div class="timer-dock">
+                    <div class="ring-wrap">
+                        <svg class="ring-svg" viewBox="0 0 68 68">
+                            <circle class="ring-bg" cx="34" cy="34" r="28"></circle>
+                            <circle class="ring-progress" id="ringProgress" cx="34" cy="34" r="28"></circle>
+                        </svg>
+                        <div class="ring-text" id="ringText">15</div>
+                    </div>
+                    <div class="timer-btns">
+                        <button class="btn btn-pill" id="pauseTimerBtn" type="button">⏸️ Pause</button>
+                        <button class="btn btn-pill" id="resetTimerBtn" type="button">🔁 +15s Reset</button>
+                        <button class="btn btn-pill" id="skipTimerBtn" type="button">⏭️ Skip</button>
+                    </div>
+                </div>
+
+                <!-- Solid Opaque Bottom Action Buttons -->
+                <div class="card-actions">
+                    <button class="btn btn-emerald" id="drawLuckBtn" type="button">🎁 Task Done! Draw Luck Card</button>
+                    <button class="btn btn-secondary" id="nextRoundBtn" type="button">➡️ Next Round</button>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Luck Draw Overlay -->
+    <div class="luck-overlay" id="luckOverlay">
+        <div class="luck-panel">
+            <div class="luck-title">
+                <h2>✨ Mystery Luck Draw</h2>
+                <p id="luckSubtitle">Tap the gift card to reveal your prize!</p>
+            </div>
+            <div class="voxel-avatar side-mode" id="luckAvatar" style="display: none; margin-bottom: -6px;">
+                <div class="av-body-wrap">
+                    <div class="av-hat"><div class="av-pom"></div></div>
+                    <div class="av-hat-brim"></div>
+                    <div class="av-head">
+                        <div class="av-eye left"></div><div class="av-eye right"></div>
+                        <div class="av-cheek left"></div><div class="av-cheek right"></div>
+                        <div class="av-smile"></div>
+                    </div>
+                    <div class="av-arm left"></div>
+                    <div class="av-torso"><div class="av-belt"><div class="av-buckle"></div></div></div>
+                    <div class="av-arm right"></div>
+                    <div class="av-leg left"></div><div class="av-leg right"></div>
+                </div>
+            </div>
+            <div class="luck-scene" id="luckScene">
+                <div class="luck-3d" id="luck3d">
+                    <div class="luck-face luck-back">
+                        <div style="font-size: 5rem; animation: gentleSway 2.2s ease-in-out infinite;">🎁</div>
+                        <h3 style="font-size: 1.75rem; margin-top: 8px;">Tap to Reveal!</h3>
+                    </div>
+                    <div class="luck-face luck-front prize" id="luckFront">
+                        <div class="luck-pill" id="luckPill">🎁 PRIZE CARD</div>
+                        <div class="luck-msg" id="luckMsg">YOU WIN A REAL GIFT!</div>
+                    </div>
+                </div>
+            </div>
+            <div style="display: flex; gap: 12px; flex-wrap: wrap; justify-content: center;">
+                <button class="btn btn-cta-gold" id="flipLuckBtn" type="button" style="font-size: 1.25rem; padding: 14px 32px;">✨ Reveal My Card!</button>
+                <button class="btn btn-emerald" id="luckNextBtn" type="button" style="display: none;">➡️ Next Round</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2-Tab Edit Cards & Prizes Modal -->
+    <div class="modal-overlay" id="editModal">
+        <div class="modal-box">
+            <div class="modal-head">
+                <h2>✏️ Edit Cards & Prizes</h2>
+                <button class="modal-x" id="closeModalBtn" type="button">✕</button>
+            </div>
+            <div class="modal-tabs">
+                <button class="tab-btn active" type="button" data-tab="cardsTab">🃏 Action Cards</button>
+                <button class="tab-btn" type="button" data-tab="prizesTab">🎁 Prize Pool Settings</button>
+            </div>
+            <div class="modal-body">
+                <div class="tab-pane active" id="cardsTab">
+                    <form class="form-card" id="cardForm">
+                        <strong id="formHeading" style="color: var(--gold-bright);">➕ Add New Card</strong>
+                        <input type="hidden" id="editCardId">
+                        <div class="form-grid">
+                            <select class="input-dark" id="cardTypeInput">
+                                <option value="dare">🔴 Dare</option>
+                                <option value="quiz">🟢 Quiz</option>
+                                <option value="wild">🟡 Wild Card</option>
+                            </select>
+                            <input class="input-dark" type="text" id="cardTextInput" placeholder="Write easy English card text..." required>
+                        </div>
+                        <div id="answerWrap" style="display: none;">
+                            <input class="input-dark" type="text" id="cardAnswerInput" placeholder="Quiz Answer">
+                        </div>
+                        <label id="needsDrawWrap" style="display: none; align-items: center; gap: 8px; font-weight: 700; cursor: pointer;">
+                            <input type="checkbox" id="cardNeedsDrawInput" style="width: 18px; height: 18px; accent-color: #facc15;">
+                            <span>Needs Draw Action? (Shows "Draw Action for Them!" button)</span>
+                        </label>
+                        <div style="display: flex; gap: 8px;">
+                            <button class="btn btn-emerald btn-compact" type="submit">💾 Save Card</button>
+                            <button class="btn btn-pill btn-compact" type="button" id="cancelEditBtn" style="display: none;">Cancel</button>
+                        </div>
+                    </form>
+                    <strong style="display: block; margin-bottom: 8px; font-size: 0.95rem;">Cards (<span id="cardCountLabel">0</span>)</strong>
+                    <div class="list-stack" id="cardListStack"></div>
+                </div>
+
+                <div class="tab-pane" id="prizesTab">
+                    <div class="form-card">
+                        <strong style="color: var(--gold-bright);">🎁 Total Real Prizes</strong>
+                        <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                            <input class="input-dark" type="number" id="totalPrizesInput" min="0" max="100" value="5" style="width: 110px;">
+                            <button class="btn btn-emerald btn-compact" type="button" id="savePrizePoolBtn">🔄 Save & Reset Pool</button>
+                        </div>
+                        <div id="poolStatusLabel" style="font-size: 0.88rem; color: #7dd3fc; font-weight: 700;"></div>
+                    </div>
+                    <form class="form-card" id="safeForm">
+                        <strong style="color: #7dd3fc;">😄 Add Safe / Fun Card Message</strong>
+                        <div style="display: flex; gap: 8px;">
+                            <input class="input-dark" type="text" id="safeTextInput" placeholder="e.g., Safe! Big applause! 👏" required>
+                            <button class="btn btn-emerald btn-compact" type="submit">➕ Add</button>
+                        </div>
+                    </form>
+                    <strong style="display: block; margin-bottom: 8px; font-size: 0.95rem;">Safe / Fun Cards (<span id="safeCountLabel">0</span>)</strong>
+                    <div class="list-stack" id="safeListStack"></div>
+                </div>
+            </div>
+            <div class="modal-foot">
+                <button class="btn btn-compact btn-danger-ghost" id="restoreDefaultsBtn" type="button">Restore Defaults</button>
+                <button class="btn btn-emerald btn-compact" id="doneModalBtn" type="button">Done</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast">Ready!</div>
+
+    <script>
+        /* =========================================================
+           1. DATA & LOCAL STORAGE
+        ========================================================= */
+        const DEFAULT_CARDS = [
+            { id: 'd1', type: 'dare', text: 'Sing "Jingle Bells" for 5 seconds!', answer: '', needsDraw: false },
+            { id: 'd2', type: 'dare', text: 'Do a reindeer pose and smile for 5 seconds!', answer: '', needsDraw: false },
+            { id: 'd3', type: 'dare', text: 'Say "Merry Christmas!" in a funny Santa voice: Ho! Ho! Ho!', answer: '', needsDraw: false },
+            { id: 'd4', type: 'dare', text: 'High-five 3 friends around you right now!', answer: '', needsDraw: false },
+            { id: 'd5', type: 'dare', text: 'Say one thing you like about Christmas!', answer: '', needsDraw: false },
+            { id: 'q1', type: 'quiz', text: "What color is Santa's suit?", answer: 'Red and White!', needsDraw: false },
+            { id: 'q2', type: 'quiz', text: "What is the famous reindeer's nose color?", answer: 'Red! (Rudolph)', needsDraw: false },
+            { id: 'q3', type: 'quiz', text: 'Which month is Christmas in?', answer: 'December!', needsDraw: false },
+            { id: 'q4', type: 'quiz', text: 'What do kids hang for Santa to put gifts in?', answer: 'Stockings / Socks!', needsDraw: false },
+            { id: 'q5', type: 'quiz', text: 'What is the name of the snowman in the song "Frosty the ___"?', answer: 'Snowman!', needsDraw: false },
+            { id: 'w1', type: 'wild', text: 'Pass this round to the person on your LEFT!', answer: '', needsDraw: true },
+            { id: 'w2', type: 'wild', text: 'Pick a friend to do the next card with you!', answer: '', needsDraw: true },
+            { id: 'w3', type: 'wild', text: 'Swap seats with the person on your RIGHT!', answer: '', needsDraw: false },
+            { id: 'w4', type: 'wild', text: 'Free Pass! Give a big high-five to everyone near you!', answer: '', needsDraw: false },
+            { id: 'w5', type: 'wild', text: 'Everyone claps for you! Shout "Happy Holidays!" together!', answer: '', needsDraw: false }
+        ];
+
+        const DEFAULT_SAFE = [
+            'Safe! Big applause from everyone! 👏',
+            'Lucky Photo! Take a funny selfie with the group! 📸',
+            'Boss Mode! Pick who starts passing the ball next! 😎',
+            'High-Five Tour! Give a high-five to 3 friends! 🙌',
+            'VIP Smile! Give everyone your biggest Santa smile! 😄'
+        ];
+
+        const STORE_CARDS = 'cpb_voxel_cards_v2';
+        const STORE_PRIZES = 'cpb_voxel_prizes_v2';
+
+        let cards = [], deck = [], safeCards = [], safeDeck = [];
+        let totalPrizes = 5, prizesLeft = 5;
+        let lastCardId = null;
+
+        function shuffleDeck(list) {
+            const arr = [...list];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            if (arr.length > 1 && lastCardId && arr[arr.length - 1].id === lastCardId) {
+                const swapIdx = Math.floor(Math.random() * (arr.length - 1));
+                [arr[arr.length - 1], arr[swapIdx]] = [arr[swapIdx], arr[arr.length - 1]];
+            }
+            return arr;
+        }
+
+        function loadState() {
+            try {
+                const sc = JSON.parse(localStorage.getItem(STORE_CARDS));
+                cards = Array.isArray(sc) && sc.length ? sc : structuredClone(DEFAULT_CARDS);
+            } catch { cards = structuredClone(DEFAULT_CARDS); }
+            deck = shuffleDeck(cards);
+
+            try {
+                const sp = JSON.parse(localStorage.getItem(STORE_PRIZES));
+                if (sp) {
+                    totalPrizes = Number.isInteger(sp.totalPrizes) ? sp.totalPrizes : 5;
+                    prizesLeft = Number.isInteger(sp.prizesLeft) ? sp.prizesLeft : totalPrizes;
+                    safeCards = Array.isArray(sp.safeCards) && sp.safeCards.length ? sp.safeCards : [...DEFAULT_SAFE];
+                } else { totalPrizes = 5; prizesLeft = 5; safeCards = [...DEFAULT_SAFE]; }
+            } catch { totalPrizes = 5; prizesLeft = 5; safeCards = [...DEFAULT_SAFE]; }
+            safeDeck = [...safeCards];
+            syncBadges();
+        }
+
+        const saveCards = () => localStorage.setItem(STORE_CARDS, JSON.stringify(cards));
+        const savePrizes = () => localStorage.setItem(STORE_PRIZES, JSON.stringify({ totalPrizes, prizesLeft, safeCards }));
+
+        function syncBadges() {
+            const pb = document.getElementById('prizeBadge');
+            if (prizesLeft > 0) { pb.textContent = `🎁 Prizes Left: ${prizesLeft}`; pb.classList.remove('empty'); }
+            else { pb.textContent = '🎉 Fun Mode (0 Left)'; pb.classList.add('empty'); }
+            document.getElementById('deckCountHome').textContent = deck.length;
+            const ps = document.getElementById('poolStatusLabel');
+            if (ps) ps.textContent = `Remaining: ${prizesLeft} Prize Card(s) & ${safeCards.length} Safe/Fun Card(s).`;
+        }
+
+        /* =========================================================
+           2. WEB AUDIO API SYNTHESIZER
+        ========================================================= */
+        let audioCtx = null, muted = false;
+        const getCtx = () => {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            return audioCtx;
+        };
+        function tone(freq, dur, type = 'triangle', vol = 0.16) {
+            if (muted) return;
+            try {
+                const ctx = getCtx(), osc = ctx.createOscillator(), g = ctx.createGain();
+                osc.type = type; osc.frequency.setValueAtTime(freq, ctx.currentTime);
+                g.gain.setValueAtTime(vol, ctx.currentTime);
+                g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+                osc.connect(g); g.connect(ctx.destination);
+                osc.start(); osc.stop(ctx.currentTime + dur);
+            } catch {}
+        }
+        const melody = [659, 659, 659, 659, 659, 659, 659, 784, 523, 587, 659, 698, 698, 698, 698, 659, 659];
+        let mIdx = 0;
+        const playBeat = fast => { const f = melody[mIdx++ % melody.length]; tone(f, fast ? 0.1 : 0.16, 'triangle', 0.17); };
+        const playStop = () => { tone(240, 0.35, 'sawtooth', 0.2); setTimeout(() => tone(175, 0.5, 'sawtooth', 0.22), 160); };
+        const playFlip = () => { tone(523, 0.1); setTimeout(() => tone(659, 0.12), 70); setTimeout(() => tone(784, 0.2), 140); };
+        const playTick = () => tone(920, 0.08, 'square', 0.1);
+        const playFanfare = () => [523, 659, 784, 1046].forEach((n, i) => setTimeout(() => tone(n, 0.34, 'triangle', 0.2), i * 100));
+        const playSafeChime = () => [440, 554, 659].forEach((n, i) => setTimeout(() => tone(n, 0.22, 'sine', 0.16), i * 90));
+
+        /* =========================================================
+           3. GAME FLOW & TIMERS
+        ========================================================= */
+        let mode = 'home', passInterval = null, beatInterval = null, ringInterval = null;
+        let ringLeft = 15, ringPaused = false, luckFlipped = false, timerStartedForCard = false;
+        const RING_CIRC = 2 * Math.PI * 28;
+
+        const homeView = document.getElementById('homeView');
+        const playingView = document.getElementById('playingView');
+        const mainStage = document.getElementById('mainStage');
+        const cardStage = document.getElementById('cardStage');
+        const vinylRecord = document.getElementById('vinylRecord');
+        const tonearm = document.getElementById('tonearm');
+        const playAvatar = document.getElementById('playAvatar');
+        const emojiWaveRow = document.getElementById('emojiWaveRow');
+        const passingHeadline = document.getElementById('passingHeadline');
+        const stopBadge = document.getElementById('stopBadge');
+        const progressBar = document.getElementById('progressBar');
+        const progressLabel = document.getElementById('progressLabel');
+        const hostStopBtn = document.getElementById('hostStopBtn');
+        const openCardBtn = document.getElementById('openCardBtn');
+
+        function startPassing() {
+            if (mode === 'passing') return;
+            if (!deck.length) { deck = shuffleDeck(cards); syncBadges(); toast('Deck reshuffled!'); }
+            mode = 'passing'; mIdx = 0;
+            homeView.style.display = 'none';
+            playingView.classList.add('active');
+            vinylRecord.classList.add('spinning');
+            tonearm.classList.add('playing');
+            playAvatar.classList.remove('surprised'); playAvatar.classList.add('hopping');
+            emojiWaveRow.classList.remove('paused');
+            stopBadge.classList.remove('show');
+            passingHeadline.style.display = 'block';
+            hostStopBtn.style.display = 'inline-flex';
+            openCardBtn.style.display = 'none';
+
+            const duration = Math.floor(Math.random() * 12001) + 8000;
+            const started = Date.now();
+            const hide = document.getElementById('hideTimerToggle').checked;
+
+            progressBar.classList.remove('indeterminate');
+            if (hide) { progressBar.classList.add('indeterminate'); progressLabel.textContent = 'SURPRISE STOP'; }
+
+            beatInterval = setInterval(() => playBeat(duration - (Date.now() - started) < 3500), 340);
+            passInterval = setInterval(() => {
+                const elapsed = Date.now() - started;
+                if (!hide) {
+                    progressBar.style.width = Math.min(100, (elapsed / duration) * 100) + '%';
+                    progressLabel.textContent = `${Math.max(0, Math.ceil((duration - elapsed) / 1000))}s left`;
+                }
+                if (elapsed >= duration) stopPassing();
+            }, 90);
+        }
+
+        function stopPassing() {
+            clearInterval(passInterval); clearInterval(beatInterval);
+            mode = 'stopped'; playStop();
+            vinylRecord.classList.remove('spinning'); tonearm.classList.remove('playing');
+            playAvatar.classList.remove('hopping'); playAvatar.classList.add('surprised');
+            emojiWaveRow.classList.add('paused');
+            progressBar.classList.remove('indeterminate'); progressBar.style.width = '100%';
+            progressLabel.textContent = 'TIME UP!';
+            passingHeadline.style.display = 'none';
+            hostStopBtn.style.display = 'none';
+            stopBadge.classList.add('show');
+            openCardBtn.style.display = 'inline-flex';
+        }
+
+        function pullCard(onlyDQ = false) {
+            if (!deck.length) { deck = shuffleDeck(cards); toast('Deck reshuffled!'); }
+            if (onlyDQ) {
+                for (let i = deck.length - 1; i >= 0; i--) {
+                    if (deck[i].type === 'dare' || deck[i].type === 'quiz') {
+                        const chosen = deck.splice(i, 1)[0];
+                        lastCardId = chosen.id;
+                        syncBadges(); return chosen;
+                    }
+                }
+                const fb = cards.filter(c => c.type === 'dare' || c.type === 'quiz');
+                if (fb.length) {
+                    const chosen = fb[Math.floor(Math.random() * fb.length)];
+                    lastCardId = chosen.id;
+                    return chosen;
+                }
+            }
+            const chosen = deck.pop();
+            lastCardId = chosen.id;
+            syncBadges(); return chosen;
+        }
+
+        function openCard(onlyDQ = false) {
+            mode = 'card';
+            timerStartedForCard = false;
+            clearInterval(ringInterval);
+            ringLeft = 15;
+            ringPaused = false;
+            document.getElementById('pauseTimerBtn').textContent = '⏸️ Pause';
+            updateRing();
+
+            const card = pullCard(onlyDQ);
+            mainStage.style.display = 'none';
+            cardStage.classList.add('active');
+
+            const c3d = document.getElementById('card3d');
+            const front = document.getElementById('cardFront');
+            const pill = document.getElementById('categoryPill');
+            const ans = document.getElementById('answerBox');
+            const showAns = document.getElementById('showAnswerBtn');
+            const drawBtn = document.getElementById('drawActionBtn');
+            const wildNote = document.getElementById('wildNote');
+
+            c3d.classList.remove('is-flipped');
+            ans.classList.remove('show');
+            showAns.style.display = drawBtn.style.display = wildNote.style.display = 'none';
+
+            front.className = 'card-face card-front';
+            if (card.type === 'dare') { front.classList.add('type-dare'); pill.textContent = '🔴 DARE'; }
+            else if (card.type === 'quiz') {
+                front.classList.add('type-quiz'); pill.textContent = '🟢 QUIZ';
+                ans.textContent = `Answer: ${card.answer || 'No answer set'}`;
+                showAns.style.display = 'inline-flex';
+            } else {
+                front.classList.add('type-wild'); pill.textContent = '🟡 WILD CARD';
+                if (card.needsDraw) drawBtn.style.display = 'inline-flex';
+                else wildNote.style.display = 'inline-block';
+            }
+            document.getElementById('cardMainText').textContent = card.text;
+        }
+
+        function toggleCardFlip() {
+            if (mode !== 'card') return;
+            const c3d = document.getElementById('card3d');
+            const willFlipToFront = !c3d.classList.contains('is-flipped');
+            playFlip();
+            c3d.classList.toggle('is-flipped');
+            if (willFlipToFront && !timerStartedForCard) {
+                timerStartedForCard = true;
+                startRingTimer(15);
+            }
+        }
+
+        function updateRing() {
+            const prog = document.getElementById('ringProgress'), txt = document.getElementById('ringText');
+            prog.style.strokeDashoffset = RING_CIRC * (1 - Math.max(0, ringLeft) / 15);
+            txt.textContent = Math.max(0, ringLeft);
+            prog.classList.remove('warn', 'danger'); txt.classList.remove('danger');
+            if (ringLeft <= 5 && ringLeft > 0) { prog.classList.add('danger'); txt.classList.add('danger'); }
+            else if (ringLeft <= 8 && ringLeft > 5) prog.classList.add('warn');
+        }
+
+        function startRingTimer(sec = 15) {
+            clearInterval(ringInterval); ringLeft = sec; ringPaused = false;
+            document.getElementById('pauseTimerBtn').textContent = '⏸️ Pause';
+            updateRing();
+            ringInterval = setInterval(() => {
+                if (ringPaused) return;
+                ringLeft--; updateRing();
+                if (ringLeft <= 5 && ringLeft > 0) playTick();
+                else if (ringLeft <= 0) { clearInterval(ringInterval); playStop(); toast("⏰ Time's up!"); }
+            }, 1000);
+        }
+
+        function goHome() {
+            clearInterval(ringInterval); clearInterval(passInterval); clearInterval(beatInterval);
+            mode = 'home';
+            cardStage.classList.remove('active'); mainStage.style.display = 'block';
+            playingView.classList.remove('active'); homeView.style.display = 'flex';
+            vinylRecord.classList.remove('spinning'); tonearm.classList.remove('playing');
+            emojiWaveRow.classList.remove('paused'); stopBadge.classList.remove('show');
+            hostStopBtn.style.display = 'none';
+            openCardBtn.style.display = 'none';
+            progressBar.classList.remove('indeterminate'); progressBar.style.width = '0%';
+            syncBadges();
+        }
+
+        /* =========================================================
+           4. LUCK DRAW (PRIZE VS SAFE)
+        ========================================================= */
+        const luckOverlay = document.getElementById('luckOverlay');
+        const luck3d = document.getElementById('luck3d');
+        const luckAvatar = document.getElementById('luckAvatar');
+
+        function openLuck() {
+            clearInterval(ringInterval); mode = 'luck'; luckFlipped = false;
+            luck3d.classList.remove('is-flipped');
+            luckAvatar.style.display = 'none'; luckAvatar.classList.remove('celebrate');
+            document.getElementById('flipLuckBtn').style.display = 'inline-flex';
+            document.getElementById('luckNextBtn').style.display = 'none';
+            document.getElementById('luckSubtitle').textContent = prizesLeft > 0
+                ? `${prizesLeft} real gift(s) left — tap to reveal!` : 'Fun Mode — All gifts claimed!';
+            luckOverlay.classList.add('open');
+        }
+
+        function revealLuck() {
+            if (luckFlipped) return;
+            luckFlipped = true;
+            document.getElementById('flipLuckBtn').style.display = 'none';
+            const won = prizesLeft > 0 && Math.random() * (prizesLeft + Math.max(1, safeCards.length)) < prizesLeft;
+            const front = document.getElementById('luckFront');
+
+            if (won) {
+                prizesLeft = Math.max(0, prizesLeft - 1); savePrizes(); syncBadges();
+                front.className = 'luck-face luck-front prize';
+                document.getElementById('luckPill').textContent = '🎁 PRIZE CARD';
+                document.getElementById('luckMsg').textContent = 'YOU WIN A REAL GIFT!';
+                document.getElementById('luckSubtitle').textContent = prizesLeft > 0 ? `${prizesLeft} gift(s) remaining!` : 'Last gift claimed!';
+                playFanfare(); launchConfetti();
+                luckAvatar.style.display = 'block'; luckAvatar.classList.add('celebrate');
+            } else {
+                if (!safeDeck.length) safeDeck = [...safeCards];
+                const msg = safeDeck.splice(Math.floor(Math.random() * safeDeck.length), 1)[0] || DEFAULT_SAFE[0];
+                front.className = 'luck-face luck-front safe';
+                document.getElementById('luckPill').textContent = '😄 SAFE / FUN CARD';
+                document.getElementById('luckMsg').textContent = msg;
+                playSafeChime();
+            }
+            luck3d.classList.add('is-flipped');
+            document.getElementById('luckNextBtn').style.display = 'inline-flex';
+        }
+
+        /* =========================================================
+           5. EDITOR MODAL
+        ========================================================= */
+        const editModal = document.getElementById('editModal');
+        const cardTypeInput = document.getElementById('cardTypeInput');
+        const syncModalFields = () => {
+            document.getElementById('answerWrap').style.display = cardTypeInput.value === 'quiz' ? 'block' : 'none';
+            document.getElementById('needsDrawWrap').style.display = cardTypeInput.value === 'wild' ? 'flex' : 'none';
+        };
+        cardTypeInput.addEventListener('change', syncModalFields);
+
+        const esc = s => String(s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;' })[m]);
+
+        function clearForm() {
+            document.getElementById('editCardId').value = '';
+            cardTypeInput.value = 'dare';
+            document.getElementById('cardTextInput').value = '';
+            document.getElementById('cardAnswerInput').value = '';
+            document.getElementById('cardNeedsDrawInput').checked = false;
+            document.getElementById('formHeading').textContent = '➕ Add New Card';
+            document.getElementById('cancelEditBtn').style.display = 'none';
+            syncModalFields();
+        }
+
+        function renderLists() {
+            document.getElementById('cardCountLabel').textContent = cards.length;
+            const cStack = document.getElementById('cardListStack'); cStack.innerHTML = '';
+            cards.forEach(c => {
+                const row = document.createElement('div'); row.className = 'list-row';
+                const tagCls = c.type === 'dare' ? 'tag-dare' : c.type === 'quiz' ? 'tag-quiz' : 'tag-wild';
+                row.innerHTML = `
+                    <div style="flex:1;"><span class="tag ${tagCls}">${c.type}</span><strong>${esc(c.text)}</strong>
+                    ${c.type === 'quiz' && c.answer ? `<div style="font-size:0.82rem;color:#4ade80;">Answer: ${esc(c.answer)}</div>` : ''}
+                    ${c.type === 'wild' && c.needsDraw ? `<div style="font-size:0.8rem;color:#fde047;">🎲 Needs Draw Action</div>` : ''}</div>
+                    <div style="display:flex;gap:6px;">
+                        <button type="button" class="btn btn-compact btn-edit-ghost">Edit</button>
+                        <button type="button" class="btn btn-compact btn-danger-ghost">Del</button>
+                    </div>`;
+                row.querySelector('.btn-edit-ghost').onclick = () => {
+                    document.getElementById('editCardId').value = c.id;
+                    cardTypeInput.value = c.type;
+                    document.getElementById('cardTextInput').value = c.text;
+                    document.getElementById('cardAnswerInput').value = c.answer || '';
+                    document.getElementById('cardNeedsDrawInput').checked = Boolean(c.needsDraw);
+                    document.getElementById('formHeading').textContent = '✏️ Edit Card';
+                    document.getElementById('cancelEditBtn').style.display = 'inline-flex';
+                    syncModalFields();
+                };
+                row.querySelector('.btn-danger-ghost').onclick = () => {
+                    cards = cards.filter(x => x.id !== c.id); deck = shuffleDeck(cards); saveCards(); syncBadges(); renderLists();
+                };
+                cStack.appendChild(row);
+            });
+
+            document.getElementById('totalPrizesInput').value = totalPrizes;
+            document.getElementById('safeCountLabel').textContent = safeCards.length;
+            const sStack = document.getElementById('safeListStack'); sStack.innerHTML = '';
+            safeCards.forEach((m, i) => {
+                const row = document.createElement('div'); row.className = 'list-row';
+                row.innerHTML = `<div style="flex:1;"><span class="tag tag-safe">SAFE</span><strong>${esc(m)}</strong></div>
+                    <button type="button" class="btn btn-compact btn-danger-ghost">Del</button>`;
+                row.querySelector('button').onclick = () => {
+                    if (safeCards.length <= 1) return toast('Keep at least 1 Safe card!');
+                    safeCards.splice(i, 1); safeDeck = [...safeCards]; savePrizes(); renderLists();
+                };
+                sStack.appendChild(row);
+            });
+            syncBadges();
+        }
+
+        /* =========================================================
+           6. SNOW & CONFETTI CANVASES
+        ========================================================= */
+        const snowCanvas = document.getElementById('snowCanvas'), snowCtx = snowCanvas.getContext('2d');
+        const confettiCanvas = document.getElementById('confettiCanvas'), confettiCtx = confettiCanvas.getContext('2d');
+        let flakes = [], confetti = [];
+
+        const resizeAll = () => {
+            snowCanvas.width = confettiCanvas.width = window.innerWidth;
+            snowCanvas.height = confettiCanvas.height = window.innerHeight;
+        };
+        const initSnow = () => {
+            flakes = Array.from({ length: 70 }, () => ({
+                x: Math.random() * snowCanvas.width, y: Math.random() * snowCanvas.height,
+                r: Math.random() * 2.5 + 1.5, vy: Math.random() * 0.9 + 0.35, vx: Math.random() * 0.5 - 0.25,
+                a: Math.random() * 0.45 + 0.35
+            }));
+        };
+        function launchConfetti() {
+            const cols = ['#facc15', '#ef4444', '#22c55e', '#ffffff', '#38bdf8'];
+            for (let i = 0; i < 140; i++) confetti.push({
+                x: confettiCanvas.width / 2, y: confettiCanvas.height * 0.5,
+                vx: (Math.random() - 0.5) * 20, vy: (Math.random() - 0.85) * 22 - 4,
+                size: Math.random() * 10 + 5, color: cols[i % cols.length], rot: Math.random() * 360, rotV: (Math.random() - 0.5) * 14, life: 1
+            });
+        }
+        function animate() {
+            snowCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+            flakes.forEach(f => {
+                snowCtx.beginPath(); snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+                snowCtx.fillStyle = `rgba(255,255,255,${f.a})`; snowCtx.fill();
+                f.y += f.vy; f.x += f.vx;
+                if (f.y > snowCanvas.height) { f.y = -5; f.x = Math.random() * snowCanvas.width; }
+            });
+            confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+            confetti = confetti.filter(p => p.life > 0);
+            confetti.forEach(p => {
+                confettiCtx.save(); confettiCtx.translate(p.x, p.y); confettiCtx.rotate(p.rot * Math.PI / 180);
+                confettiCtx.globalAlpha = p.life; confettiCtx.fillStyle = p.color;
+                confettiCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6); confettiCtx.restore();
+                p.x += p.vx; p.y += p.vy; p.vy += 0.45; p.rot += p.rotV; p.life -= 0.012;
+            });
+            requestAnimationFrame(animate);
+        }
+
+        /* =========================================================
+           7. EVENTS & SHORTCUTS
+        ========================================================= */
+        let toastT = null;
+        function toast(msg) {
+            const el = document.getElementById('toast'); el.textContent = msg; el.classList.add('show');
+            clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 2500);
+        }
+
+        document.getElementById('startBtn').onclick = startPassing;
+        hostStopBtn.onclick = () => { if (mode === 'passing') stopPassing(); };
+        openCardBtn.onclick = () => openCard(false);
+        document.getElementById('card3d').onclick = toggleCardFlip;
+        document.getElementById('drawActionBtn').onclick = e => { e.stopPropagation(); openCard(true); };
+        document.getElementById('showAnswerBtn').onclick = e => {
+            e.stopPropagation();
+            document.getElementById('answerBox').classList.add('show');
+            tone(784, 0.2);
+        };
+        document.getElementById('pauseTimerBtn').onclick = e => { ringPaused = !ringPaused; e.target.textContent = ringPaused ? '▶️ Resume' : '⏸️ Pause'; };
+        document.getElementById('resetTimerBtn').onclick = () => startRingTimer(15);
+        document.getElementById('skipTimerBtn').onclick = () => { clearInterval(ringInterval); ringLeft = 0; updateRing(); toast('Timer skipped!'); };
+        document.getElementById('drawLuckBtn').onclick = openLuck;
+        document.getElementById('luckScene').onclick = revealLuck;
+        document.getElementById('flipLuckBtn').onclick = revealLuck;
+        document.getElementById('luckNextBtn').onclick = () => { luckOverlay.classList.remove('open'); goHome(); };
+        document.getElementById('nextRoundBtn').onclick = goHome;
+        document.getElementById('muteBtn').onclick = e => { muted = !muted; e.target.textContent = muted ? '🔇 Sound Off' : '🔊 Sound On'; };
+        document.getElementById('resetBtn').onclick = () => { deck = shuffleDeck(cards); goHome(); toast('Deck reshuffled!'); };
+
+        document.getElementById('editBtn').onclick = () => { clearForm(); renderLists(); editModal.classList.add('open'); };
+        const closeModal = () => editModal.classList.remove('open');
+        document.getElementById('closeModalBtn').onclick = closeModal;
+        document.getElementById('doneModalBtn').onclick = closeModal;
+
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.onclick = () => {
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+                btn.classList.add('active'); document.getElementById(btn.dataset.tab).classList.add('active');
+            };
+        });
+
+        document.getElementById('cardForm').onsubmit = e => {
+            e.preventDefault();
+            const id = document.getElementById('editCardId').value, type = cardTypeInput.value;
+            const text = document.getElementById('cardTextInput').value.trim(); if (!text) return;
+            const item = { id: id || 'c_' + Date.now(), type, text, answer: type === 'quiz' ? document.getElementById('cardAnswerInput').value.trim() : '', needsDraw: type === 'wild' && document.getElementById('cardNeedsDrawInput').checked };
+            if (id) { const idx = cards.findIndex(x => x.id === id); if (idx !== -1) cards[idx] = item; }
+            else cards.push(item);
+            deck = shuffleDeck(cards); saveCards(); clearForm(); renderLists(); toast('Card saved!');
+        };
+        document.getElementById('cancelEditBtn').onclick = clearForm;
+
+        document.getElementById('savePrizePoolBtn').onclick = () => {
+            const v = parseInt(document.getElementById('totalPrizesInput').value, 10);
+            totalPrizes = Number.isNaN(v) ? 5 : Math.max(0, Math.min(100, v));
+            prizesLeft = totalPrizes; safeDeck = [...safeCards]; savePrizes(); renderLists(); toast('Prize pool reset!');
+        };
+        document.getElementById('safeForm').onsubmit = e => {
+            e.preventDefault(); const inp = document.getElementById('safeTextInput'), v = inp.value.trim(); if (!v) return;
+            safeCards.push(v); safeDeck = [...safeCards]; savePrizes(); inp.value = ''; renderLists(); toast('Safe card added!');
+        };
+        document.getElementById('restoreDefaultsBtn').onclick = () => {
+            cards = structuredClone(DEFAULT_CARDS); deck = shuffleDeck(cards);
+            totalPrizes = 5; prizesLeft = 5; safeCards = [...DEFAULT_SAFE]; safeDeck = [...safeCards];
+            saveCards(); savePrizes(); clearForm(); renderLists(); toast('Defaults restored!');
+        };
+
+        window.addEventListener('keydown', e => {
+            if (['input', 'textarea', 'select'].includes((e.target.tagName || '').toLowerCase())) return;
+            if (e.code === 'Escape') {
+                if (editModal.classList.contains('open')) closeModal();
+                else if (luckOverlay.classList.contains('open')) { luckOverlay.classList.remove('open'); goHome(); }
+            }
+            if (e.code === 'Space' && !editModal.classList.contains('open')) {
+                e.preventDefault();
+                if (mode === 'home') startPassing();
+                else if (mode === 'passing') stopPassing();
+                else if (mode === 'stopped') openCard(false);
+                else if (mode === 'card' && !luckOverlay.classList.contains('open')) toggleCardFlip();
+                else if (mode === 'luck' && !luckFlipped) revealLuck();
+            }
+        });
+
+        window.addEventListener('resize', resizeAll);
+        window.addEventListener('load', () => { loadState(); resizeAll(); initSnow(); animate(); });
+    </script>
+</body>
+</html>
