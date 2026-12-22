@@ -1602,6 +1602,7 @@
         let cards = [], deck = [], safeCards = [], safeDeck = [];
         let totalPrizes = 5, prizesLeft = 5;
         let lastCardId = null;
+        let winStreak = 0;
 
         function shuffleDeck(list) {
             const arr = [...list];
@@ -1874,10 +1875,11 @@
             if (luckFlipped) return;
             luckFlipped = true;
             document.getElementById('flipLuckBtn').style.display = 'none';
-            const won = prizesLeft > 0 && Math.random() * (prizesLeft + Math.max(1, safeCards.length)) < prizesLeft;
+            const won = (winStreak < 2) && (prizesLeft > 0) && (Math.random() * (prizesLeft + Math.max(1, safeCards.length)) < prizesLeft);
             const front = document.getElementById('luckFront');
 
             if (won) {
+                winStreak++; 
                 prizesLeft = Math.max(0, prizesLeft - 1); savePrizes(); syncBadges();
                 front.className = 'luck-face luck-front prize';
                 document.getElementById('luckPill').textContent = '🎁 PRIZE CARD';
@@ -1886,6 +1888,7 @@
                 playFanfare(); launchConfetti();
                 luckAvatar.style.display = 'block'; luckAvatar.classList.add('celebrate');
             } else {
+                winStreak = 0;
                 if (!safeDeck.length) safeDeck = [...safeCards];
                 const msg = safeDeck.splice(Math.floor(Math.random() * safeDeck.length), 1)[0] || DEFAULT_SAFE[0];
                 front.className = 'luck-face luck-front safe';
