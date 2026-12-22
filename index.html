@@ -11,7 +11,7 @@
 
     <style>
         /* =========================================================
-           1. DESIGN TOKENS — ROBLOX / BLOCKY VOXEL 3D TOY THEME
+1. DESIGN TOKENS — ROBLOX / BLOCKY VOXEL 3D TOY THEME
         ========================================================= */
         :root {
             --sky-top: #1d4ed8;
@@ -141,7 +141,7 @@
         #confettiCanvas { z-index: 300; }
 
         /* =========================================================
-           2. APP SHELL & ALWAYS-VISIBLE HEADER BAR
+2. APP SHELL & ALWAYS-VISIBLE HEADER BAR
         ========================================================= */
         .app-shell {
             position: relative;
@@ -237,7 +237,7 @@
         }
 
         /* =========================================================
-           3. CHUNKY 3D TOY BUTTONS
+3. CHUNKY 3D TOY BUTTONS
         ========================================================= */
         .btn {
             font-family: 'Fredoka', sans-serif;
@@ -327,7 +327,7 @@
         .btn-edit-ghost { background: rgba(56, 189, 248, 0.22); color: #bae6fd; border: 2px solid #7dd3fc; box-shadow: none; }
 
         /* =========================================================
-           4. MAIN STAGE & HOME SCREEN (VOXEL TREE + AVATAR)
+4. MAIN STAGE & HOME SCREEN (VOXEL TREE + AVATAR)
         ========================================================= */
         main {
             flex: 1;
@@ -561,7 +561,7 @@
         }
 
         /* =========================================================
-           5. PLAYING SCREEN — VINYL RECORD + 5-EMOJI WAVE
+5. PLAYING SCREEN — VINYL RECORD + 5-EMOJI WAVE
         ========================================================= */
         .playing-view {
             display: none;
@@ -721,7 +721,7 @@
         }
 
         /* =========================================================
-           6. TRANSPARENT 3D FLIP CARDS (BUG-FREE ORIENTATION)
+6. TRANSPARENT 3D FLIP CARDS (BUG-FREE ORIENTATION)
         ========================================================= */
         .card-stage {
             display: none;
@@ -935,7 +935,7 @@
         }
 
         /* =========================================================
-           7. LUCK DRAW OVERLAY (PRIZE VS SAFE/FUN)
+7. LUCK DRAW OVERLAY (PRIZE VS SAFE/FUN)
         ========================================================= */
         .luck-overlay {
             position: fixed; inset: 0; z-index: 240;
@@ -974,7 +974,7 @@
         .luck-msg { font-family: 'Fredoka', sans-serif; font-size: clamp(1.5rem, 3.5vw, 2.15rem); font-weight: 700; line-height: 1.25; }
 
         /* =========================================================
-           8. 2-TAB EDIT CARDS & PRIZES MODAL
+8. 2-TAB EDIT CARDS & PRIZES MODAL
         ========================================================= */
         .modal-overlay {
             position: fixed; inset: 0; z-index: 250;
@@ -1568,24 +1568,24 @@
 
     <script>
         /* =========================================================
-           1. DATA & LOCAL STORAGE
+1. DATA & LOCAL STORAGE
         ========================================================= */
         const DEFAULT_CARDS = [
-            { id: 'd1', type: 'dare', text: 'Sing "Jingle Bells" for 5 seconds!', answer: '', needsDraw: false },
-            { id: 'd2', type: 'dare', text: 'Do a reindeer pose and smile for 5 seconds!', answer: '', needsDraw: false },
-            { id: 'd3', type: 'dare', text: 'Say "Merry Christmas!" in a funny Santa voice: Ho! Ho! Ho!', answer: '', needsDraw: false },
-            { id: 'd4', type: 'dare', text: 'High-five 3 friends around you right now!', answer: '', needsDraw: false },
-            { id: 'd5', type: 'dare', text: 'Say one thing you like about Christmas!', answer: '', needsDraw: false },
-            { id: 'q1', type: 'quiz', text: "What color is Santa's suit?", answer: 'Red and White!', needsDraw: false },
-            { id: 'q2', type: 'quiz', text: "What is the famous reindeer's nose color?", answer: 'Red! (Rudolph)', needsDraw: false },
+            { id: 'd1', type: 'dare', text: 'Santa says: Hold something RED or GREEN in 5 seconds!', answer: '', needsDraw: false },
+            { id: 'd2', type: 'dare', text: 'Santa says: Hold something round or square in 5 seconds!', answer: '', needsDraw: false },
+            { id: 'd3', type: 'dare', text: 'High-five 3 friends around you right now!', answer: '', needsDraw: false },
+            { id: 'd4', type: 'dare', text: 'Santa says: Act like you are freezing cold and say "Brrr!"', answer: '', needsDraw: false },
+            { id: 'd5', type: 'dare', text: 'Santa says: Make your most shocked face opening a gift!', answer: '', needsDraw: false },
+            { id: 'd6', type: 'dare', text: 'Say "Merry Christmas" in 3 different voices!', answer: '', needsDraw: false },
+            { id: 'q1', type: 'quiz', text: 'What are the two main colors of Christmas?', answer: 'Red and green!', needsDraw: false },
+            { id: 'q2', type: 'quiz', text: "What vegetable is used for a snowman's nose?", answer: 'Carrot!', needsDraw: false },
             { id: 'q3', type: 'quiz', text: 'Which month is Christmas in?', answer: 'December!', needsDraw: false },
             { id: 'q4', type: 'quiz', text: 'What do kids hang for Santa to put gifts in?', answer: 'Stockings / Socks!', needsDraw: false },
-            { id: 'q5', type: 'quiz', text: 'What is the name of the snowman in the song "Frosty the ___"?', answer: 'Snowman!', needsDraw: false },
-            { id: 'w1', type: 'wild', text: 'Pass this round to the person on your LEFT!', answer: '', needsDraw: true },
-            { id: 'w2', type: 'wild', text: 'Pick a friend to do the next card with you!', answer: '', needsDraw: true },
-            { id: 'w3', type: 'wild', text: 'Swap seats with the person on your RIGHT!', answer: '', needsDraw: false },
-            { id: 'w4', type: 'wild', text: 'Free Pass! Give a big high-five to everyone near you!', answer: '', needsDraw: false },
-            { id: 'w5', type: 'wild', text: 'Everyone claps for you! Shout "Happy Holidays!" together!', answer: '', needsDraw: false }
+            { id: 'q5', type: 'quiz', text: 'If you have 5 reindeer and 2 run away, how many are left?', answer: '3 reindeer!', needsDraw: false },
+            { id: 'w1', type: 'wild', text: 'Grab 2 friends next to you, make a heart pose, and shout "Merry Christmas!" together!', answer: '', needsDraw: false },
+            { id: 'w2', type: 'wild', text: "Lucky Pass! You're safe this round—pass the ball to the next person!", answer: '', needsDraw: false },
+            { id: 'w3', type: 'wild', text: 'Point at 1 friend on your left or right to do the challenge for you!', answer: '', needsDraw: true },
+            { id: 'w4', type: 'wild', text: 'Swap seats with the person on your RIGHT!', answer: '', needsDraw: false }
         ];
 
         const DEFAULT_SAFE = [
@@ -1596,7 +1596,7 @@
             'VIP Smile! Give everyone your biggest Santa smile! 😄'
         ];
 
-        const STORE_CARDS = 'cpb_voxel_cards_v2';
+        const STORE_CARDS = 'cpb_voxel_cards_v3';
         const STORE_PRIZES = 'cpb_voxel_prizes_v2';
 
         let cards = [], deck = [], safeCards = [], safeDeck = [];
@@ -1648,7 +1648,7 @@
         }
 
         /* =========================================================
-           2. WEB AUDIO API SYNTHESIZER
+2. WEB AUDIO API SYNTHESIZER
         ========================================================= */
         let audioCtx = null, muted = false;
         const getCtx = () => {
@@ -1677,7 +1677,7 @@
         const playSafeChime = () => [440, 554, 659].forEach((n, i) => setTimeout(() => tone(n, 0.22, 'sine', 0.16), i * 90));
 
         /* =========================================================
-           3. GAME FLOW & TIMERS
+3. GAME FLOW & TIMERS
         ========================================================= */
         let mode = 'home', passInterval = null, beatInterval = null, ringInterval = null;
         let ringLeft = 15, ringPaused = false, luckFlipped = false, timerStartedForCard = false;
@@ -1853,7 +1853,7 @@
         }
 
         /* =========================================================
-           4. LUCK DRAW (PRIZE VS SAFE)
+4. LUCK DRAW (PRIZE VS SAFE)
         ========================================================= */
         const luckOverlay = document.getElementById('luckOverlay');
         const luck3d = document.getElementById('luck3d');
@@ -1898,7 +1898,7 @@
         }
 
         /* =========================================================
-           5. EDITOR MODAL
+5. EDITOR MODAL
         ========================================================= */
         const editModal = document.getElementById('editModal');
         const cardTypeInput = document.getElementById('cardTypeInput');
@@ -1968,7 +1968,7 @@
         }
 
         /* =========================================================
-           6. SNOW & CONFETTI CANVASES
+6. SNOW & CONFETTI CANVASES
         ========================================================= */
         const snowCanvas = document.getElementById('snowCanvas'), snowCtx = snowCanvas.getContext('2d');
         const confettiCanvas = document.getElementById('confettiCanvas'), confettiCtx = confettiCanvas.getContext('2d');
@@ -2013,7 +2013,7 @@
         }
 
         /* =========================================================
-           7. EVENTS & SHORTCUTS
+7. EVENTS & SHORTCUTS
         ========================================================= */
         let toastT = null;
         function toast(msg) {
